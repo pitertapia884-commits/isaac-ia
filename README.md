@@ -16,7 +16,7 @@ The order is deliberate: **build the playable agent first, train it afterwards**
 - Browser telemetry reader now exposes live entity type/variant/subtype and screen positions from the port's recovered render layout; the Rust telemetry contract and bridge map players, NPC enemies, projectiles, and pickups into normalized observations.
 - Browser runtime adapter exposes verified read-only snapshots, the port's native keyboard injection API, and asynchronous PNG capture through the canvas video stream to avoid black WebGL drawing-buffer exports; input is opt-in, time-bounded, and released on blur/tab hiding.
 
-The integrated browser controller is an untrained tactical baseline. It reads live entities, tracks the player, prioritizes projectile evasion, attacks the nearest NPC, approaches pickups after a room is clear, probes cardinal exits, uses a charged active item during combat, and records damage/outcomes to adjust movement preferences. It can now issue bounded Firefox inputs through the port's native input API. It is not yet a proven full-run player: exit probing, room transitions, menu handling, health interpretation, item valuation, and route-specific mission planning still require validation.
+The browser controller is being converted from a hand-written movement baseline into a learnable agent. It retains provisional tactical rules for immediate combat and projectile avoidance, but room exploration no longer follows a hard-coded cardinal sequence. Without a trained movement policy it waits instead of pretending a scripted route is intelligence. Human movement demonstrations can be recorded from live play and used to train a behavior-cloning policy; the policy is stored separately from the runtime and can later be replaced by a model trained in Colab.
 
 ### Browser integration smoke test
 
@@ -102,7 +102,39 @@ The agent does not start itself when the runtime is installed. It requires an ex
 
 The live entity reader uses the port's recovered render layout: Game+0x125c entity array, Game+0x1264 entity count, camera base at +0x1204/+0x1208, and Entity+0x28/+0x2c/+0x30/+0x33c for type, variant, subtype, and world position. Entity count is bounded before reading. Screen coordinates are world coordinates minus the camera base. The reader reports its status and preserves unknown values rather than guessing.
 
-The tactical baseline recognizes entity types 1 (player), 5 (pickup), 9 (projectile), and 10 (NPC) for its current policy. It evades nearby projectiles, attacks the nearest NPC while strafing, collects nearby pickups after no NPC enemies remain, and probes room exits in cardinal order when the room appears clear. It tracks damage cooldown changes and stores bounded experience records and directional penalties in browser local storage. This is a first policy, not reinforcement learning and not a claim that the selected route can already be completed.
+The tactical layer recognizes entity types 1 (player), 5 (pickup), 9 (projectile), and 10 (NPC). Projectile evasion and basic combat remain provisional safety behaviors. Exploration decisions come from a behavior-cloned movement policy, not a north/east/south/west loop. The current learner is a lightweight linear softmax classifier trained by supervised learning from human state/action demonstrations; it is a first learning pipeline, not deep reinforcement learning and not proof of full-run competence.
+
+### Teach the movement policy with human gameplay
+
+The recorder observes your real movement keys and pairs them with the current verified player/entity state. It does not send inputs or control the game. Start it while playing normally:
+
+```js
+window.isaacAI.demonstrations.start()
+```
+
+Stop recording after demonstrating several different situations:
+
+```js
+window.isaacAI.demonstrations.stop()
+window.isaacAI.demonstrations.status()
+```
+
+Train the behavior-cloning baseline from the captured demonstrations:
+
+```js
+const dataset = window.isaacAI.demonstrations.exportDataset();
+const agent = window.isaacAI.createAgent();
+agent.train(dataset, { epochs: 100, learningRate: 0.08 });
+agent.status()
+```
+
+The learned policy is persisted in browser local storage and loaded by new agents. Export the dataset for later training/evaluation in Google Colab:
+
+```js
+window.isaacAI.demonstrations.download()
+```
+
+The first feature vector represents player position, nearest enemy/projectile/pickup relative positions and distances, room-clear state, and pause state. The model predicts one of four movement directions or no movement. The initial training method is supervised behavior cloning; it does not yet learn from rewards or damage. Demonstrations must cover varied situations and be kept separate from evaluation runs. A policy trained on a tiny or repetitive sample will simply imitate that limited sample.
 
 ## Architecture and build order
 
@@ -137,5 +169,5 @@ Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). The
 - Player position and common combat entities now come from the port's recovered entity list, with the visual player candidate retained as a fallback. Door entities are not yet exposed; the controller probes exits instead of claiming to know which doors are open.
 - Health units, room map, boss-route requirements, enemy health/behavior, and exact pickup values remain unknown. Damage cooldown is only a damage signal, not a health measurement.
 - The browser controller can act, but has not yet been validated across a complete run or all room types. Mission goals are stored but route-specific strategic planning is incomplete.
-- The policy is deterministic and untrained. Experience memory currently adjusts directional preferences after observed damage; this is not a neural model or reinforcement learning.
+- The current movement learner is a small supervised linear policy. It is not a deep neural network or reinforcement learning; tactical combat decisions still include hand-written provisional rules.
 - The item dataset remains six pilot records, not the complete Repentance+ encyclopedia. Human/pro gameplay demonstrations and a training pipeline remain future work.
