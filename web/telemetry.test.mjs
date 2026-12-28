@@ -70,9 +70,9 @@ test("readRunSnapshot maps a simulated run to the Rust JSON schema", () => {
   G.set32(player + 0x16c4, 12);
 
   G.set32(player + 0x16c8, collectibles);
-  G.set32(player + 0x16cc, collectibles + 8);
-  G.set32(collectibles, 2);
-  G.set32(collectibles + 4, 1);
+  G.set32(player + 0x16cc, collectibles + 32);
+  G.set32(collectibles + 4, 2);
+  G.set32(collectibles + 28, 1);
 
   const snapshot = readRunSnapshot(G);
 
@@ -98,6 +98,10 @@ test("readRunSnapshot maps a simulated run to the Rust JSON schema", () => {
         null,
       ],
       trinkets: [11, 12],
+      collectibleCounts: [
+        { id: 1, count: 2 },
+        { id: 7, count: 1 },
+      ],
       collectibles: 3,
     }],
     frame: 604,
