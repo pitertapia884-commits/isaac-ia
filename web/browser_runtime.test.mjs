@@ -213,3 +213,59 @@ test("browser runtime downloads a verified captured frame", async () => {
   assert.equal(downloaded, "isaac-frame-321.png");
   runtime.stop();
 });
+
+test("browser runtime exports an image and feature record as one unlabeled training sample", async () => {
+  const { win } = makeWindow();
+  let clicked = false;
+  let href = "";
+  let filename = "";
+  let captureCount = 0;
+  win.document.querySelectorAll = () => [{
+    width: 8, height: 8,
+    captureStream() {
+      captureCount += 1;
+      return { getTracks: () => [{ stop() {} }] };
+    },
+  }];
+  win.document.createElement = (tag) => {
+    if (tag === "video") return { readyState: 2, async play() {}, pause() {}, srcObject: null };
+    if (tag === "img") return { src: "", async decode() {} };
+    if (tag === "canvas") return {
+      width: 0, height: 0,
+      getContext() { return {
+        drawImage() {},
+        getImageData() {
+          const data = new Uint8ClampedArray(8 * 8 * 4);
+          for (let i = 0; i < data.length; i += 4) {
+            data[i] = 40; data[i + 1] = 50; data[i + 2] = 60; data[i + 3] = 255;
+          }
+          return { width: 8, height: 8, data };
+        },
+      }; },
+      toDataURL() { return "data:image/png;base64,ZmFrZQ=="; },
+    };
+    if (tag === "a") return {
+      set href(value) { href = value; },
+      set download(value) { filename = value; },
+      click() { clicked = true; },
+    };
+    throw new Error("unexpected element " + tag);
+  };
+  win.requestAnimationFrame = (fn) => fn();
+  const runtime = createBrowserRuntime(win);
+  const result = await runtime.downloadTrainingSample();
+  assert.equal(result.ok, true);
+  assert.equal(result.frame, 321);
+  assert.equal(result.annotationStatus, "unlabeled");
+  assert.equal(clicked, true);
+  assert.equal(filename, "isaac-training-sample-321.json");
+  assert.equal(captureCount, 1);
+  const json = decodeURIComponent(href.split(",").slice(1).join(","));
+  const sample = JSON.parse(json);
+  assert.equal(sample.schemaVersion, 1);
+  assert.equal(sample.image.dataUrl, "data:image/png;base64,ZmFrZQ==");
+  assert.equal(sample.perception.semanticStatus, "unclassified");
+  assert.deepEqual(sample.annotations, []);
+  assert.ok(sample.allowedLabels.includes("player"));
+  runtime.stop();
+});
