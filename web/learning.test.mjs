@@ -44,6 +44,10 @@ test("behavior cloning learns distinct movement choices from demonstrations", ()
 test("training rejects insufficient or malformed demonstrations", () => {
   assert.equal(trainMovementPolicy([]).ok, false);
   assert.equal(trainMovementPolicy([{ features: [1], action: "w" }]).ok, false);
+  assert.equal(trainMovementPolicy([
+    { features: Array(14).fill(0), action: "w" },
+    { features: Array(14).fill(1), action: "w" },
+  ]).ok, false);
 });
 
 test("invalid policy is never used for inference", () => {
