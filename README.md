@@ -45,6 +45,12 @@ Capture a PNG of the game canvas (the returned `dataUrl` is the image payload fo
 window.isaacAI.captureFrame()
 ```
 
+To save the current game image as a PNG that can be attached for visual inspection:
+
+```js
+window.isaacAI.downloadFrame()
+```
+
 This captures pixels only; it does not yet identify Isaac, enemies, projectiles, doors, or pickups. A browser canvas security restriction is reported as a structured error rather than guessed around.
 
 Stop and release any held inputs with:
