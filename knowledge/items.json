@@ -8,7 +8,7 @@
       "kind": "collectible",
       "name": "The Sad Onion",
       "dlc": "rebirth",
-      "quality": 3,
+      "quality": null,
       "description": "Increases tears by 0.7.",
       "unlockRequirement": null,
       "effects": [
@@ -37,7 +37,7 @@
       "kind": "collectible",
       "name": "The Inner Eye",
       "dlc": "rebirth",
-      "quality": 3,
+      "quality": null,
       "description": "Fires three tears in a spread and applies a 0.51 fire-rate multiplier.",
       "unlockRequirement": null,
       "effects": [
@@ -73,7 +73,7 @@
       "kind": "collectible",
       "name": "Spoon Bender",
       "dlc": "rebirth",
-      "quality": 3,
+      "quality": null,
       "description": "Grants homing tears.",
       "unlockRequirement": null,
       "effects": [
@@ -95,7 +95,7 @@
       "kind": "collectible",
       "name": "Cricket's Head",
       "dlc": "rebirth",
-      "quality": 4,
+      "quality": null,
       "description": "Adds 0.5 damage and multiplies damage by 1.5.",
       "unlockRequirement": null,
       "effects": [
