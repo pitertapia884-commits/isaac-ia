@@ -125,39 +125,47 @@ function floatFromBits(bits) {
 }
 
 function readEntitySnapshots(G, game) {
-  const array = G.u32(game + GAME_ENTITY_ARRAY);
-  const count = G.u32(game + GAME_ENTITY_COUNT);
-  if (count > MAX_ENTITIES) return { entities: [], entityReadStatus: "invalid-count" };
-  if (count === 0) return { entities: [], entityReadStatus: "available" };
-  if (!array || array > 0xffffffff - count * 4) {
-    return { entities: [], entityReadStatus: "invalid-array" };
-  }
+  try {
+    const array = G.u32(game + GAME_ENTITY_ARRAY);
+    const count = G.u32(game + GAME_ENTITY_COUNT);
+    if (count > MAX_ENTITIES) return { entities: [], entityReadStatus: "invalid-count" };
+    if (count === 0) return { entities: [], entityReadStatus: "available" };
+    if (!array || array > 0xffffffff - count * 4) {
+      return { entities: [], entityReadStatus: "invalid-array" };
+    }
 
-  const cameraX = floatFromBits(G.u32(game + GAME_CAMERA_X));
-  const cameraY = floatFromBits(G.u32(game + GAME_CAMERA_Y));
-  const entities = [];
-  for (let index = 0; index < count; index += 1) {
-    const ptr = G.u32(array + index * 4);
-    if (!ptr || ptr > 0xffffffff - ENTITY_POSITION - 8) continue;
-    const type = s32(G.u32(ptr + ENTITY_TYPE));
-    const variant = s32(G.u32(ptr + ENTITY_VARIANT));
-    const subtype = s32(G.u32(ptr + ENTITY_SUBTYPE));
-    const x = floatFromBits(G.u32(ptr + ENTITY_POSITION));
-    const y = floatFromBits(G.u32(ptr + ENTITY_POSITION + 4));
-    if (!Number.isFinite(x) || !Number.isFinite(y) ||
-        Math.abs(x) > 8192 || Math.abs(y) > 8192) continue;
-    entities.push({
-      ptr,
-      type,
-      variant,
-      subtype,
-      position: { x, y },
-      screenPosition: Number.isFinite(cameraX) && Number.isFinite(cameraY)
-        ? { x: x - cameraX, y: y - cameraY }
-        : null,
-    });
+    const cameraX = floatFromBits(G.u32(game + GAME_CAMERA_X));
+    const cameraY = floatFromBits(G.u32(game + GAME_CAMERA_Y));
+    const entities = [];
+    for (let index = 0; index < count; index += 1) {
+      try {
+        const ptr = G.u32(array + index * 4);
+        if (!ptr || ptr > 0xffffffff - ENTITY_POSITION - 8) continue;
+        const type = s32(G.u32(ptr + ENTITY_TYPE));
+        const variant = s32(G.u32(ptr + ENTITY_VARIANT));
+        const subtype = s32(G.u32(ptr + ENTITY_SUBTYPE));
+        const x = floatFromBits(G.u32(ptr + ENTITY_POSITION));
+        const y = floatFromBits(G.u32(ptr + ENTITY_POSITION + 4));
+        if (!Number.isFinite(x) || !Number.isFinite(y) ||
+            Math.abs(x) > 8192 || Math.abs(y) > 8192) continue;
+        entities.push({
+          ptr,
+          type,
+          variant,
+          subtype,
+          position: { x, y },
+          screenPosition: Number.isFinite(cameraX) && Number.isFinite(cameraY)
+            ? { x: x - cameraX, y: y - cameraY }
+            : null,
+        });
+      } catch {
+        // A stale entity pointer is skipped without discarding the player snapshot.
+      }
+    }
+    return { entities, entityReadStatus: "available" };
+  } catch {
+    return { entities: [], entityReadStatus: "unavailable" };
   }
-  return { entities, entityReadStatus: "available" };
 }
 
 function readPlayerSnapshot(G, manager, player) {
