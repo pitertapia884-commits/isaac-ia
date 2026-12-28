@@ -10,6 +10,18 @@ const GAME_PLAYERS = 0x1baa8;
 const GAME_SHAKE = 0x26508;
 const GAME_PAUSE = 0x23a74;
 const GAME_FRAME = 0x264f8;
+const GAME_ENTITY_ARRAY = 0x125c;
+const GAME_ENTITY_COUNT = 0x1264;
+const GAME_CAMERA_X = 0x1204;
+const GAME_CAMERA_Y = 0x1208;
+
+// Entity layout recovered by the port's render host: Entity+0x28 type,
+// +0x2c variant, +0x30 subtype, +0x33c world position (two f32 values).
+const ENTITY_TYPE = 0x28;
+const ENTITY_VARIANT = 0x2c;
+const ENTITY_SUBTYPE = 0x30;
+const ENTITY_POSITION = 0x33c;
+const MAX_ENTITIES = 512;
 
 const E_DEAD = 0x173;
 const P_GOLDEN_BOMB = 0x1361;
@@ -105,6 +117,49 @@ function readCollectibleTotal(G, player) {
   );
 }
 
+function floatFromBits(bits) {
+  const buffer = new ArrayBuffer(4);
+  const view = new DataView(buffer);
+  view.setUint32(0, bits >>> 0, true);
+  return view.getFloat32(0, true);
+}
+
+function readEntitySnapshots(G, game) {
+  const array = G.u32(game + GAME_ENTITY_ARRAY);
+  const count = G.u32(game + GAME_ENTITY_COUNT);
+  if (count > MAX_ENTITIES) return { entities: [], entityReadStatus: "invalid-count" };
+  if (count === 0) return { entities: [], entityReadStatus: "available" };
+  if (!array || array > 0xffffffff - count * 4) {
+    return { entities: [], entityReadStatus: "invalid-array" };
+  }
+
+  const cameraX = floatFromBits(G.u32(game + GAME_CAMERA_X));
+  const cameraY = floatFromBits(G.u32(game + GAME_CAMERA_Y));
+  const entities = [];
+  for (let index = 0; index < count; index += 1) {
+    const ptr = G.u32(array + index * 4);
+    if (!ptr || ptr > 0xffffffff - ENTITY_POSITION - 8) continue;
+    const type = s32(G.u32(ptr + ENTITY_TYPE));
+    const variant = s32(G.u32(ptr + ENTITY_VARIANT));
+    const subtype = s32(G.u32(ptr + ENTITY_SUBTYPE));
+    const x = floatFromBits(G.u32(ptr + ENTITY_POSITION));
+    const y = floatFromBits(G.u32(ptr + ENTITY_POSITION + 4));
+    if (!Number.isFinite(x) || !Number.isFinite(y) ||
+        Math.abs(x) > 8192 || Math.abs(y) > 8192) continue;
+    entities.push({
+      ptr,
+      type,
+      variant,
+      subtype,
+      position: { x, y },
+      screenPosition: Number.isFinite(cameraX) && Number.isFinite(cameraY)
+        ? { x: x - cameraX, y: y - cameraY }
+        : null,
+    });
+  }
+  return { entities, entityReadStatus: "available" };
+}
+
 function readPlayerSnapshot(G, manager, player) {
   const pockets = [];
 
@@ -166,9 +221,11 @@ export function readRunSnapshot(G) {
       if (player) players.push(readPlayerSnapshot(G, manager, player));
     }
 
+    const entityState = readEntitySnapshots(G, game);
     return {
       game,
       players,
+      ...entityState,
       frame: G.u32(game + GAME_FRAME),
       shake: s32(G.u32(game + GAME_SHAKE)),
       pause: G.u32(game + GAME_PAUSE),
