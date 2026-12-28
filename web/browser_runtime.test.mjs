@@ -72,69 +72,106 @@ test("input is blocked when the game is paused or the tab is hidden", () => {
 });
 
 
-test("browser runtime captures the largest game canvas as a PNG frame", () => {
+test("browser runtime captures visible WebGL output through canvas.captureStream", async () => {
   const { win } = makeWindow();
-  const small = {
-    width: 320, height: 180,
-    getBoundingClientRect() { return { x: 0, y: 0, width: 320, height: 180 }; },
-    toDataURL() { return "data:image/png;base64,c21hbGw="; },
-  };
+  let stopped = false;
   const game = {
     width: 960, height: 540,
-    getBoundingClientRect() { return { x: 10, y: 20, width: 960, height: 540 }; },
-    toDataURL(type) {
-      assert.equal(type, "image/png");
-      return "data:image/png;base64,Z2FtZQ==";
+    captureStream(rate) {
+      assert.equal(rate, 30);
+      return { getTracks: () => [{ stop() { stopped = true; } }] };
     },
+    getBoundingClientRect() { return { x: 10, y: 20, width: 960, height: 540 }; },
   };
-  win.document.querySelectorAll = () => [small, game];
+  win.document.querySelectorAll = () => [game];
+  win.document.createElement = (tag) => {
+    if (tag === "video") return {
+      muted: false, readyState: 2, srcObject: null,
+      async play() {},
+      pause() {},
+    };
+    if (tag === "canvas") return {
+      width: 0, height: 0,
+      getContext(type) {
+        assert.equal(type, "2d");
+        return {
+          drawImage() {},
+          getImageData() { return { data: new Uint8ClampedArray([20, 30, 40, 255, ...new Array(252).fill(0)]) }; },
+        };
+      },
+      toDataURL() { return "data:image/png;base64,Z2FtZQ=="; },
+    };
+    throw new Error("unexpected element " + tag);
+  };
+  win.requestAnimationFrame = (fn) => fn();
   const runtime = createBrowserRuntime(win);
-  const frame = runtime.captureFrame();
+  const frame = await runtime.captureFrame();
   assert.equal(frame.ok, true);
   assert.equal(frame.frame, 321);
   assert.equal(frame.width, 960);
   assert.equal(frame.height, 540);
   assert.equal(frame.dataUrl, "data:image/png;base64,Z2FtZQ==");
+  assert.equal(frame.captureMethod, "canvas-capture-stream");
   assert.deepEqual(frame.display, { x: 10, y: 20, width: 960, height: 540 });
+  assert.equal(stopped, true);
   runtime.stop();
 });
 
-test("browser runtime reports a blocked canvas capture without crashing", () => {
+test("browser runtime rejects a black stream capture instead of downloading it", async () => {
   const { win } = makeWindow();
   win.document.querySelectorAll = () => [{
-    width: 480,
-    height: 270,
-    toDataURL() { const error = new Error("tainted"); error.name = "SecurityError"; throw error; },
+    width: 480, height: 270,
+    captureStream() { return { getTracks: () => [{ stop() {} }] }; },
   }];
+  win.document.createElement = (tag) => tag === "video"
+    ? { readyState: 2, async play() {}, pause() {}, srcObject: null }
+    : {
+      width: 0, height: 0,
+      getContext() { return {
+        drawImage() {},
+        getImageData() { return { data: new Uint8ClampedArray(256) }; },
+      }; },
+    };
+  win.requestAnimationFrame = (fn) => fn();
   const runtime = createBrowserRuntime(win);
-  assert.deepEqual(runtime.captureFrame(), {
+  assert.deepEqual(await runtime.captureFrame(), {
     ok: false,
-    reason: "canvas is not origin-clean; browser blocked pixel capture",
+    reason: "captured frame is black; no visible game pixels detected",
   });
   runtime.stop();
 });
 
-test("browser runtime can download a captured PNG frame", () => {
+test("browser runtime downloads a verified captured frame", async () => {
   const { win } = makeWindow();
   let clicked = false;
   let downloaded = "";
   win.document.querySelectorAll = () => [{
-    width: 640,
-    height: 360,
-    toDataURL() { return "data:image/png;base64,ZmFrZQ=="; },
+    width: 640, height: 360,
+    captureStream() { return { getTracks: () => [{ stop() {} }] }; },
   }];
   win.document.createElement = (tag) => {
-    assert.equal(tag, "a");
-    return {
+    if (tag === "video") return { readyState: 2, async play() {}, pause() {}, srcObject: null };
+    if (tag === "canvas") return {
+      width: 0, height: 0,
+      getContext() { return {
+        drawImage() {},
+        getImageData() { return { data: new Uint8ClampedArray([20, 30, 40, 255]) }; },
+      }; },
+      toDataURL() { return "data:image/png;base64,ZmFrZQ=="; },
+    };
+    if (tag === "a") return {
       href: "",
       set download(value) { downloaded = value; },
       click() { clicked = true; },
     };
+    throw new Error("unexpected element " + tag);
   };
+  win.requestAnimationFrame = (fn) => fn();
   const runtime = createBrowserRuntime(win);
-  const result = runtime.downloadFrame();
+  const result = await runtime.downloadFrame();
   assert.deepEqual(result, {
-    ok: true, frame: 321, width: 640, height: 360, downloaded: true,
+    ok: true, frame: 321, width: 640, height: 360,
+    downloaded: true, captureMethod: "canvas-capture-stream",
   });
   assert.equal(clicked, true);
   assert.equal(downloaded, "isaac-frame-321.png");
