@@ -156,6 +156,49 @@ export function createBrowserRuntime(win = window) {
     }
   }
 
+  async function captureTrainingSample() {
+    const observed = await observeVisual();
+    if (!observed.ok) return observed;
+    const frame = await captureFrame();
+    if (!frame.ok) return frame;
+    return {
+      schemaVersion: 1,
+      capturedAt: new Date().toISOString(),
+      frame: observed.frame,
+      image: {
+        mimeType: "image/png",
+        dataUrl: frame.dataUrl,
+      },
+      extractor: {
+        name: "isaac-ia-visual-features",
+        version: observed.perception.version,
+      },
+      perception: observed.perception,
+      annotations: [],
+      allowedLabels: [
+        "player", "enemy", "projectile", "door", "pickup", "obstacle", "other",
+      ],
+      annotationStatus: "unlabeled",
+    };
+  }
+
+  function downloadTrainingSample() {
+    return captureTrainingSample().then((sample) => {
+      if (!sample.schemaVersion) return sample;
+      const link = win.document.createElement("a");
+      link.href = "data:application/json;charset=utf-8," +
+        encodeURIComponent(JSON.stringify(sample));
+      link.download = "isaac-training-sample-" + (sample.frame ?? Date.now()) + ".json";
+      link.click();
+      return {
+        ok: true,
+        frame: sample.frame,
+        downloaded: true,
+        annotationStatus: sample.annotationStatus,
+      };
+    });
+  }
+
   async function downloadFrame() {
     const frame = await captureFrame();
     if (!frame.ok) return frame;
@@ -240,6 +283,8 @@ export function createBrowserRuntime(win = window) {
     read,
     captureFrame,
     observeVisual,
+    captureTrainingSample,
+    downloadTrainingSample,
     downloadFrame,
     press,
     release,
