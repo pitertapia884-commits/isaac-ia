@@ -269,3 +269,16 @@ test("browser runtime exports an image and feature record as one unlabeled train
   assert.ok(sample.allowedLabels.includes("player"));
   runtime.stop();
 });
+
+test("browser runtime creates and stops an agent controller", () => {
+  const { win } = makeWindow();
+  const runtime = createBrowserRuntime(win);
+  const agent = runtime.createAgent({ intervalMs: 300 });
+  assert.equal(agent.status().active, false);
+  assert.equal(agent.status().status, "idle");
+  assert.equal(runtime.status().agentCount, 1);
+  agent.stop();
+  assert.equal(agent.status().status, "stopped");
+  runtime.stop();
+  assert.equal(runtime.status().active, false);
+});
