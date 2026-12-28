@@ -14,7 +14,7 @@ The order is deliberate: **build the playable agent first, train it afterwards**
 - Outcome tracking that associates the previous decision with the next observed result, including health loss and run completion.
 - Versioned item and synergy knowledge loaded and validated at application startup.
 - Browser telemetry reader and Rust telemetry contract remain separate from the decision engine.
-- Browser runtime adapter exposes verified read-only snapshots and the port's native keyboard injection API; input is opt-in, time-bounded, and released on blur/tab hiding.
+- Browser runtime adapter exposes verified read-only snapshots, the port's native keyboard injection API, and PNG capture of the largest game canvas; input is opt-in, time-bounded, and released on blur/tab hiding.
 
 The current policy is an untrained baseline. It is **not yet a complete player**: the observation adapter does not yet provide all the fields the decision engine can accept, and the action adapter does not yet translate decisions into Firefox controls.
 
@@ -38,6 +38,14 @@ Only when an active run is visible and unpaused, test a short movement input:
 ```js
 await window.isaacAI.tap("d", 120)
 ```
+
+Capture a PNG of the game canvas (the returned `dataUrl` is the image payload for a future vision worker):
+
+```js
+window.isaacAI.captureFrame()
+```
+
+This captures pixels only; it does not yet identify Isaac, enemies, projectiles, doors, or pickups. A browser canvas security restriction is reported as a structured error rather than guessed around.
 
 Stop and release any held inputs with:
 
@@ -77,7 +85,7 @@ Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). The
 
 ## Boundaries and known gaps
 
-- The decision engine currently accepts normalized observations; it does not yet perceive the full game screen or game memory by itself.
+- The decision engine currently accepts normalized observations. The browser adapter can now capture the rendered game canvas as a PNG, but semantic visual recognition (player/enemies/projectiles/doors/pickups) and conversion into normalized observations are not implemented yet.
 - Decisions are structured proposals, not live key presses. Real input stays disabled until the adapter is tested independently.
 - The first policy is intentionally simple and deterministic. It is a functional baseline to extend, not a claim of skilled gameplay.
 - No neural model has been trained. Training begins only after the agent can complete a reliable observe-decide-act-evaluate loop and collect meaningful experience.
