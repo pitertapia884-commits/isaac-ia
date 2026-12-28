@@ -63,6 +63,22 @@ The wiki copyright page describes CC BY-SA 4.0 for text/graphics the wiki is leg
 - Use it as a fact-checking source against wiki.gg and the actual game, particularly where details are version-sensitive.
 - Its bulk-reuse license/permission has not been confirmed. Do not scrape or bulk-copy the database until its terms or the site owner's permission are checked. The item-lab is a cross-check, not the sole source of truth.
 
+## 2A. Structured item-effect starter export: Isaac Codex Open Content
+
+- Source page: https://isaaccodex.com/open-content
+- Download: https://isaaccodex.com/open-data/en.json
+- The page reports 719 collectible summaries and 188 trinket summaries. Each record includes a kind, game ID, locale, summary, wiki source URL/revision, contributor attribution and license metadata.
+- The wiki-derived text is explicitly published under CC BY-SA 4.0. Keep the attribution, source and license links, note adaptations, and release any distributed adaptations under the same or a compatible license. Do not include game sprites or artwork under this text license.
+- The records are a useful structured starter set, not a complete knowledge graph: they provide IDs and short summaries rather than item names, full mechanics, unlock routes or strategic preferences. The linked revision (example `oldid=268993`) is not a guarantee of current Repentance+ accuracy.
+- The Colab notebook now downloads the export, validates uniqueness and record-level license metadata, preserves the original JSON snapshot and writes normalized JSONL candidates with historical version markers. Every version-sensitive fact remains unverified until cross-checked against the target build.
+
+## 2B. Repentance+ challenge/unlock reference: IsaacGuru
+
+- [IsaacGuru Repentance+ Challenges](https://isaacguru.com/challenges) displays 45 challenge entries, including character, starting items, special rules, goal, unlock condition and completion reward.
+- The page's build footer reports version 1.9.7.22 and offers a separate selector for Repentance versus Repentance+ (Online Co-op). This makes it valuable for checking challenge IDs and reward/requirement mappings in the target version.
+- [About the Item Laboratory](https://isaacguru.com/about) explains that base item metadata is read from game XML and detailed descriptions are manually tested; it also includes modded items.
+- No blanket permission for bulk reuse has been established. The notebook therefore records these pages for manual cross-check only and does not scrape/copy their whole tables. Bulk unlock/achievement text should come from the openly licensed wiki corpus unless the site owner grants permission.
+
 ## 3. High-skill player discovery: Isaac Streaking
 
 - Rules: https://www.isaacstreaking.com/about
@@ -115,6 +131,17 @@ The challenge references confirm the reward mapping:
 - [It's in the Cards — wiki entry](https://bindingofisaacrebirth.wiki.gg/wiki/It%27s_in_the_Cards)
 - [Challenge rules and challenge unlocks](https://bindingofisaacrebirth.wiki.gg/wiki/Challenges)
 
+## 4A. Fresh-save unlock and progression footage
+
+CrafterLynx's [New Save File — 0 to 100% series](https://www.youtube.com/@crafterlynx) explicitly describes beginning with a completely new save and progressing toward Dead God. Additional individual candidates now indexed:
+
+- [First to Hush with Blue Baby](https://www.youtube.com/watch?v=bGeb_gVj6-8) — published 2021-07-14; early fresh-save boss progression.
+- [Second Daily Run of the Save File](https://www.youtube.com/watch?v=9YTWpwV9Eko) — published 2021-07-15; early-file decision diversity.
+- [How to Unlock Greedier Mode](https://www.youtube.com/watch?v=gwsJFE_svGM) — published 2021-07-21; fresh-file unlock route.
+- [How to Unlock The Forgotten](https://www.youtube.com/watch?v=03SVqx4unEA) — published 2021-07-22; important multi-step unlock route.
+
+All four are **Repentance-era 2021 videos, not Repentance+**. Their titles/series descriptions are discovery evidence, not proof of an uninterrupted full run or exact unlock completion. Review cuts, resets, character, difficulty, route, final unlock state and media permissions before annotation. Use them for unlock milestones and historical strategy only; do not mix their item mechanics with the target build without version tags.
+
 ## 5. Poor-run and difficult-build candidates
 
 ### Sinvicta
@@ -126,6 +153,14 @@ Channel: https://www.youtube.com/@Sinvicta
 
 Channel: https://www.twitch.tv/anothermatt_  
 [VOD archive index — The Isaac !GAUNTLET+](https://twitchvods.app/anothermatt_/2951599635) — archive reports a 2026-12-07 stream lasting about 4h52. This is a long-form challenge candidate, not confirmed vanilla gameplay; retrieve/check the original Twitch VOD, challenge rules and mod status. The archive site is an index, not the source of media rights.
+
+## 6A. Specialist defensive footage: Team Hitless
+
+- Index and rules: https://www.teamhitless.com/binding-of-isaac/
+- The submission index names performers and individual videos by character, route ending and challenge. One detailed player page is [Gon_UT](https://www.teamhitless.com/project/gon_ut/), which lists a large set of Hard Mode no-hit/no-damage Isaac runs across characters and endings.
+- Added video candidates: [Tainted Lost — Isaac ending, no hit/no damage](https://www.youtube.com/watch?list=PLgeHMiTo_gJ9HRpVgc-eIxpckWZKpJCkP&v=7Sj-3D6UdiI); [Isaac — fresh-file Lamb ending, no hit](https://www.youtube.com/watch?list=PLgeHMiTo_gJ9HRpVgc-eIxpckWZKpJCkP&v=PVVWuXHfdVU); and [Challenge 37 — no hit](https://www.youtube.com/watch?list=PLgeHMiTo_gJ9HRpVgc-eIxpckWZKpJCkP&v=Bws6kCnRZZk).
+- This is **not** a representative baseline policy dataset. Its entries are selected for hitless success, and the posted rules explicitly allow restarts for ordinary submissions; the rules also require verifying seed, difficulty, character, ending and mod configuration. Exact Repentance+ build and creator permission remain unverified.
+- Keep it in a separate specialist pool for defensive movement/positioning only after confirming a complete uninterrupted VOD. Do not treat visual movement inferred from a video as ground-truth keyboard input.
 
 ## 6. Secondary historical variety pool
 
@@ -158,9 +193,9 @@ A full recording ending in a loss is still a complete uninterrupted **failed run
 
 ## 9. Current status
 
-- Source discovery is in progress; the registry now has 40 Isaac Streaking player leads plus individual unlock/challenge, poor-run and historical-variety candidates.
-- The notebook's wiki crawler has been changed to category-first discovery with a larger bounded ceiling.
-- The Colab notebook has **not** yet been executed to fetch the wiki corpus. The VODs have **not** been downloaded, licensed, reviewed or annotated.
+- Source discovery is in progress; the registry now has 40 Isaac Streaking player leads plus 15 individual videos/playlists, including fresh-save unlock episodes and a separate Team Hitless specialist subset.
+- The notebook now has 28 cells: category-first wiki crawling, a licensed Isaac Codex import for 719 collectible and 188 trinket summaries, and a separate knowledge-source registry. It includes 15 video/playlist candidates.
+- The Colab notebook has **not** yet been executed to fetch the wiki corpus or Isaac Codex JSON. The VODs have **not** been downloaded, licensed, reviewed or annotated.
 - No model has been trained from these sources. Do not start model training until the wiki export has been quality-checked and the VOD permissions/reviews/annotations are in place.
 
 ## Source links and supporting references
