@@ -100,3 +100,14 @@ The source registry now includes 28 discovery records total (not 28 verified tra
 ### Colab name-join correction — 2026-12-28
 
 The Codex candidate export already contains an intentionally empty `entity_name` field. The wiki identity index also supplies `entity_name`; merging both under the same name caused pandas to suffix the columns and the later lookup to fail with `KeyError: 'entity_name'`. The notebook now renames the wiki field to `resolved_entity_name` before the merge and explicitly copies that resolved value into the canonical `entity_name` field. The validator checks this contract. The collectible source metadata now records the canonical `Items` page rather than the redirect alias. This is a schema/join correction only; it does not verify target-build facts or start model training.
+
+
+### Historical marker profiling — 2026-12-28
+
+After running the target-build review queue cell, run the next notebook cell to profile the 71 records carrying historical version markers. It creates:
+
+- `isaac_codex_historical_records_review.csv`: one row per affected object, with its full Codex summary and source metadata.
+- `isaac_codex_historical_markers_review.csv`: one row per marker, with the marker action and version parsed when the format is recognized.
+- `isaac_codex_historical_marker_profile.json`: counts by marker version/action, multiple-marker count and any unparsed marker strings.
+
+This is an inventory only. An Added/Removed marker is not proof that a gameplay effect changed or that it is incompatible with Repentance+ 1.9.7.22. Every fact remains pending independent source review; no model training is started.
