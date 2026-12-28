@@ -29,7 +29,7 @@ The game is currently accessed through [tboi.online](https://tboi.online/), in F
 
 The first source-backed dataset lives in `knowledge/items.json`. It stores item identity, DLC, effects, numeric stat changes, unlock metadata, source URLs, confidence, and whether a record has been checked against the live web port. Synergies are separate records with their own conditions and provenance.
 
-Load and validate the starter dataset through `KnowledgeBase::from_json`. The initial four entries are only a schema and pipeline sample, not the complete encyclopedia. Missing unlock conditions and quality values remain null rather than guessed.
+Load and validate the starter dataset through `KnowledgeBase::from_json`. The initial six entries are only a schema and pipeline sample, not the complete encyclopedia. Missing unlock conditions and quality values remain null rather than guessed.
 
 Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). Its author describes a semi-automated process based on game XML files, manually checked detailed descriptions, and an update for Repentance+ dated December 25, 2026. The live port's exact build still needs independent compatibility validation.
 
