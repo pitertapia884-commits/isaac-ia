@@ -62,55 +62,12 @@ test("agent approaches a pickup only after the room has no NPC enemies", () => {
   assert.deepEqual(decision.keys, ["d"]);
 });
 
-test("agent probes the configured cardinal exit when the room is clear", () => {
-  const decision = planAgentAction(state({ roomClear: true }), { goal: "beast" }, {}, { exitIndex: 1 });
-  assert.equal(decision.kind, "explore");
-  assert.deepEqual(decision.keys, ["d"]);
-  assert.equal(decision.exitDirection, "right");
+test("agent does not invent a cardinal movement sequence before demonstrations", () => {
+  const decision = planAgentAction(state({ roomClear: true }), { goal: "beast" });
+  assert.equal(decision.kind, "await-demonstration");
+  assert.deepEqual(decision.keys, []);
 });
 
-
-test("agent rotates its exit direction after entering a new room", async () => {
-  let position = { x: 480, y: 270 };
-  const runtime = {
-    read() {
-      return {
-        ok: true,
-        frame: 100,
-        paused: false,
-        playerAlive: true,
-        snapshot: {
-          entities: [{ type: 1, screenPosition: position }],
-          entityReadStatus: "available",
-          players: [{ damageCooldown: 0, actives: [] }],
-        },
-      };
-    },
-    observeVisual: async () => ({ ok: false, reason: "not needed" }),
-    press() {},
-    releaseAll() {},
-  };
-  const win = {
-    document: { hidden: false },
-    setTimeout() { return 1; },
-    clearTimeout() {},
-    localStorage: { getItem() { return null; }, setItem() {} },
-  };
-  const controller = createAgentController(runtime, win);
-
-  const first = await controller.step();
-  assert.equal(first.decision.exitDirection, "up");
-
-  position = { x: 480, y: 40 };
-  await controller.step();
-
-  position = { x: 480, y: 270 };
-  const enteredRoom = await controller.step();
-  assert.equal(enteredRoom.decision.kind, "explore");
-  assert.equal(enteredRoom.decision.exitDirection, "right");
-  assert.equal(controller.status().exitDirection, "right");
-  controller.stop();
-});
 
 test("agent refuses to invent movement without a player position", () => {
   const decision = planAgentAction(state({ playerPosition: null, roomClear: true }), { goal: "mom" });
@@ -121,6 +78,35 @@ test("agent refuses to invent movement without a player position", () => {
 test("agent stops when the run is over or paused", () => {
   assert.equal(planAgentAction(state({ alive: false }), {}).kind, "stop");
   assert.equal(planAgentAction(state({ paused: true }), {}).kind, "wait");
+});
+
+test("agent trains and persists a behavior-cloned movement policy", () => {
+  const runtime = { read() { return { ok: false }; }, press() {}, releaseAll() {} };
+  const stored = new Map();
+  const win = {
+    document: { hidden: false },
+    setTimeout() { return 1; },
+    clearTimeout() {},
+    localStorage: {
+      getItem(key) { return stored.get(key) ?? null; },
+      setItem(key, value) { stored.set(key, value); },
+    },
+  };
+  const controller = createAgentController(runtime, win);
+  assert.equal(controller.status().policy.trained, false);
+  const featuresRight = [1, 0.5, 0.5, 0.3, 0, 0.3, 0, 0, 1, 0, 0, 1, 1, 0];
+  const featuresLeft = [1, 0.5, 0.5, -0.3, 0, 0.3, 0, 0, 1, 0, 0, 1, 1, 0];
+  const demonstrations = {
+    samples: [
+      ...Array.from({ length: 8 }, () => ({ features: featuresRight, action: "d" })),
+      ...Array.from({ length: 8 }, () => ({ features: featuresLeft, action: "a" })),
+    ],
+  };
+  const trained = controller.train(demonstrations, { epochs: 100 });
+  assert.equal(trained.ok, true);
+  assert.equal(controller.status().policy.trained, true);
+  assert.ok(stored.has("isaac-ai-movement-policy-v1"));
+  controller.stop();
 });
 
 test("closed-loop controller executes bounded actions and records observed damage", async () => {
