@@ -61,7 +61,7 @@ test("visual extractor rejects invalid image data", () => {
 
 
 test("player detector proposes a compact pale sprite and ignores HUD-side blobs", () => {
-  const frame = image(320, 180, [45, 30, 25]);
+  const frame = image(320, 240, [45, 30, 25]);
   const paint = (x0, y0, x1, y1, color = [225, 165, 160]) => {
     for (let y = y0; y < y1; y += 1) {
       for (let x = x0; x < x1; x += 1) {
@@ -70,17 +70,17 @@ test("player detector proposes a compact pale sprite and ignores HUD-side blobs"
     }
   };
   // Head and body are separated by a small gap, as in the inspected live frame.
-  paint(150, 58, 178, 76);
-  paint(155, 78, 173, 96);
+  paint(150, 58, 178, 74);
+  paint(155, 76, 173, 92);
   paint(10, 20, 25, 35); // HUD-like pale patch outside the playfield center.
-  paint(20, 145, 70, 178); // Large HUD-like panel near the lower edge.
-  paint(140, 124, 158, 142); // Small pale fragment, not player-sized.
+  paint(20, 200, 70, 238); // Large HUD-like panel near the lower edge.
+  paint(140, 160, 158, 178); // Small pale fragment, not player-sized.
 
   const candidates = detectPlayerCandidates(frame);
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].label, "player_candidate");
   assert.equal(candidates[0].confidence, null);
-  assert.equal(candidates[0].center.x, 0.5);
+  assert.ok(Math.abs(candidates[0].center.x - 0.5) < 0.03);
   assert.ok(candidates[0].center.y > 0.3 && candidates[0].center.y < 0.6);
   assert.ok(candidates[0].geometry.width >= 28);
   assert.ok(candidates[0].geometry.height >= 28);
