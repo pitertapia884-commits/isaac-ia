@@ -79,6 +79,14 @@ The wiki copyright page describes CC BY-SA 4.0 for text/graphics the wiki is leg
 - [About the Item Laboratory](https://isaacguru.com/about) explains that base item metadata is read from game XML and detailed descriptions are manually tested; it also includes modded items.
 - No blanket permission for bulk reuse has been established. The notebook therefore records these pages for manual cross-check only and does not scrape/copy their whole tables. Bulk unlock/achievement text should come from the openly licensed wiki corpus unless the site owner grants permission.
 
+## 2C. Name-to-ID reconciliation for item knowledge
+
+- [wiki.gg Item ID index](https://bindingofisaacrebirth.wiki.gg/wiki/Item_id) redirects to the full Items listing and exposes collectible names, entity IDs, descriptions and quality. An example entity ID is `5.100.15` for a collectible. The page documents DLC-specific additions/removals and ID gaps, so IDs must always remain version-scoped.
+- [wiki.gg Trinkets](https://bindingofisaacrebirth.wiki.gg/wiki/Trinkets) exposes trinket names and their `5.350.x` entity IDs; an example trinket entry is ???'s Soul, trinket ID 57 / entity ID `5.350.57`, with its unlock condition.
+- The Colab notebook now fetches the rendered Item ID and Trinkets tables through MediaWiki's parse API, extracts only rows with the respective ID namespace, records each source revision, and joins Codex summaries on both entity type and numeric ID. This prevents false matches between a collectible and a trinket that happen to share the same numeric ID.
+- Conflicting names remain marked as conflicts and unmatched records remain unmatched. The output is still a candidate set, not target-build truth. Historical/removed IDs, DLC markers and version differences require review against Repentance+ 1.9.7.22.
+- References: [Items / Item ID](https://bindingofisaacrebirth.wiki.gg/wiki/Item_id), [Trinkets](https://bindingofisaacrebirth.wiki.gg/wiki/Trinkets), [example collectible record](https://bindingofisaacrebirth.wiki.gg/wiki/The_Sad_Onion), [example trinket with unlock condition](https://bindingofisaacrebirth.wiki.gg/wiki/%3F%3F%3F%27s_Soul).
+
 ## 3. High-skill player discovery: Isaac Streaking
 
 - Rules: https://www.isaacstreaking.com/about
