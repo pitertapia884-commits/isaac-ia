@@ -1,4 +1,7 @@
-use isaac_ia::telemetry::{ActiveItem, CollectibleCount, EntityPosition, EntitySnapshot, PlayerSnapshot, PocketItem, RunSnapshot};
+use isaac_ia::telemetry::{
+    ActiveItem, CollectibleCount, EntityPosition, EntitySnapshot, PlayerSnapshot, PocketItem,
+    RunSnapshot,
+};
 
 #[test]
 fn telemetry_json_round_trip() {
