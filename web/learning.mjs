@@ -76,8 +76,9 @@ export function trainMovementPolicy(samples, options = {}) {
   const valid = (samples ?? []).filter((sample) =>
     Array.isArray(sample.features) && sample.features.length === FEATURE_COUNT &&
     sample.features.every(Number.isFinite) && MOVEMENT_ACTIONS.includes(sample.action));
-  if (valid.length < 2) {
-    return { ok: false, reason: "At least two valid human movement demonstrations are required.", samples: valid.length };
+  const classes = new Set(valid.map((sample) => sample.action));
+  if (valid.length < 2 || classes.size < 2) {
+    return { ok: false, reason: "At least two valid demonstrations from two different movement actions are required.", samples: valid.length, classes: classes.size };
   }
   const epochs = Math.max(1, Math.min(500, Number(options.epochs) || 80));
   const learningRate = Math.max(0.001, Math.min(1, Number(options.learningRate) || 0.08));
@@ -125,18 +126,17 @@ export function createDemonstrationRecorder(runtime, win = window, options = {})
     const saved = JSON.parse(win.localStorage?.getItem(DEMONSTRATION_KEY) ?? "null");
     if (Array.isArray(saved?.samples)) samples = saved.samples.slice(-10000);
   } catch { /* start with an empty demonstration set */ }
-  const keyMap = new Map([["w", "w"], ["a", "a"], ["s", "s"], ["d", "d"],
-    ["arrowup", "w"], ["arrowleft", "a"], ["arrowdown", "s"], ["arrowright", "d"]]);
+  // In this port WASD moves Isaac; arrow keys fire and must not be mislabeled as movement.
 
   function onKeyDown(event) {
     if (!event.isTrusted || event.repeat) return;
-    const key = keyMap.get(String(event.key).toLowerCase());
-    if (key) held.add(key);
+    const key = String(event.key).toLowerCase();
+    if (MOVEMENT_ACTIONS.includes(key) && key !== "none") held.add(key);
   }
   function onKeyUp(event) {
     if (!event.isTrusted) return;
-    const key = keyMap.get(String(event.key).toLowerCase());
-    if (key) held.delete(key);
+    const key = String(event.key).toLowerCase();
+    if (MOVEMENT_ACTIONS.includes(key) && key !== "none") held.delete(key);
   }
 
   function sampleNow() {
