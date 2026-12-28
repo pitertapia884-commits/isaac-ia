@@ -123,3 +123,8 @@ The first profiling run classified all 71 marker strings as `UNPARSED`. The pars
 The historical marker profiler now preserves each original bracketed tag and its complete source line while deriving separate history-event rows only when a slash-separated continuation explicitly contains another `Added in` or `Removed in` clause. For example, `[Added in Afterbirth / Removed in Repentance]` becomes two pending event rows: Added / Afterbirth and Removed / Repentance. The CSV retains the original combined label in `marker_version_raw` and `marker_text`, and includes event index/count and parse status.
 
 Version labels without an explicit second action are not split. In particular, `Afterbirth †` remains literal and is not silently normalized. The JSON profile now reports raw label counts, expanded event counts, compound/unresolved counts, and action/version counts over derived events. These are historical annotations only: all effects remain pending independent verification for Repentance+ 1.9.7.22; no facts are auto-approved and no training starts.
+
+
+### Notebook cell version labels
+
+Every notebook cell modified or created from this convention onward must carry a visible version label at the top of its source, such as `# CELL VERSION: v1`, `v2`, `v3`, and so on. Increment the version only when that specific cell changes; do not reset it because another cell was edited. Where practical, print the same label in the cell output (for example, `Cell 33 version: v3`) so the executed output can be matched to the source. When editing a cell, preserve its previous version history in Git commits and increment its label before asking the user to run it. This is a per-cell version, independent of the notebook-wide version or parser schema version.
