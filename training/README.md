@@ -22,7 +22,7 @@ A strong candidate source for finding skilled, no-reset gameplay is [Isaac Strea
 ## Current Colab notebook
 
 Open [isaac_colab.ipynb](./isaac_colab.ipynb) in Google Colab. It now:
-- creates a curated source registry with 40 Isaac Streaking player leads, full VOD candidates, fresh-save unlock episodes and a separate hitless-specialist subset;
+- creates a curated source registry with 40 Isaac Streaking player leads, fresh-save unlock episodes, hitless-specialist records and long-form archive segments;
 - records evidence of player skill, full-run status, live-stream status, reset policy, game version, character, difficulty, goal, outcome and media-use permission;
 - creates an annotation queue for timestamped observations and strategic decision points;
 - separates low-level action labels from strategic choices and visible reasoning;
@@ -69,6 +69,16 @@ The notebook now crawls high-value wiki categories recursively instead of taking
 - A new Colab step requests the rendered wiki tables, extracts rows with those exact namespaces, preserves page revision IDs, and joins Isaac Codex summaries using both `entity_type` and numeric ID. Collectible 15 and trinket 15 therefore remain separate entities.
 - Conflicting names are recorded as conflicts; missing matches stay missing. The join does not invent item names or silently choose one.
 - The named export remains a candidate dataset with `target_build_verified=false`. It still needs current Repentance+ 1.9.7.22 cross-checks; the Codex summaries cite an older fixed wiki revision.
+
+## Long-form VOD archive discovery — 2026-12-28
+
+The source registry now includes 28 discovery records total (not 28 verified training runs): 40 player leads plus individual guides, VODs, VOD game segments and archive indexes. Long-form segments have segment_start_seconds and segment_end_seconds so the Isaac chapter can be separated from other games in the same stream.
+
+- **CobaltStreak:** eight Isaac segments across seven long stream VODs from Nov–Dec 2026. The archive titles mention Deathless Isaac File and Tainted Lost streaks. These are live-streamed candidate segments; the stream-level Isaac chapter may contain multiple runs, so split at actual start/end boundaries and review resets, build and permissions per run.
+- **AnotherMatt_:** four recent Isaac !GAUNTLET+ / Wacky Bingo VOD candidates from the TwitchVods archive. Keep them in a separate custom-challenge pool until rules/mods are identified.
+- **MaflaTV:** an archive index with 86 Isaac VODs (about 280 hours in the archive snapshot) and an ongoing fresh-save “0 to Dead God” progression series. This is a discovery index, not a claim of 86 complete or usable demonstrations. Review videos individually.
+- All VOD use permissions remain unchecked. Archive availability is not a license to download, annotate for training or redistribute. Use stream archives as source pointers and ask the creator for permission where required.
+- The exact game category shown by the archive is Repentance; do not silently label these streams Repentance+. Verify build and mods for every run. The full_run and uninterrupted fields remain unknown until reviewed.
 
 ## Demonstration schema
 
