@@ -78,6 +78,26 @@ export function createBrowserRuntime(win = window) {
     }
   }
 
+
+  function downloadFrame() {
+    const frame = captureFrame();
+    if (!frame.ok) return frame;
+    if (typeof win.document?.createElement !== "function") {
+      return { ok: false, reason: "download link API unavailable" };
+    }
+    const link = win.document.createElement("a");
+    link.href = frame.dataUrl;
+    link.download = "isaac-frame-" + (frame.frame ?? Date.now()) + ".png";
+    link.click();
+    return {
+      ok: true,
+      frame: frame.frame,
+      width: frame.width,
+      height: frame.height,
+      downloaded: true,
+    };
+  }
+
   function assertCanInput() {
     if (destroyed) throw new Error("ISAAC AI browser runtime is stopped");
     if (typeof win.isaacInjectKey !== "function") {
