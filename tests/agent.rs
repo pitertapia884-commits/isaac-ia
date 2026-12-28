@@ -46,7 +46,12 @@ fn agent_waits_when_room_observation_is_missing() {
 fn agent_prioritizes_dodging_a_dangerous_projectile() {
     let mut agent = Agent::new(mission());
     let mut state = observation(20);
-    state.room.as_mut().unwrap().threats.push(ThreatObservation {
+    state
+        .room
+        .as_mut()
+        .unwrap()
+        .threats
+        .push(ThreatObservation {
         position: Position { x: 120.0, y: 100.0 },
         velocity: None,
         is_projectile: true,
@@ -82,7 +87,12 @@ fn agent_attacks_a_detected_enemy() {
 fn agent_collects_a_useful_pickup_after_clearing_the_room() {
     let mut agent = Agent::new(mission());
     let mut state = observation(40);
-    state.room.as_mut().unwrap().pickups.push(PickupObservation {
+    state
+        .room
+        .as_mut()
+        .unwrap()
+        .pickups
+        .push(PickupObservation {
         position: Position { x: 80.0, y: 90.0 },
         collectible_id: Some(1),
         useful: true,
@@ -116,7 +126,10 @@ fn agent_records_damage_as_an_outcome_of_the_previous_decision() {
     second.health_units = Some(4);
     agent.step(&second);
     assert_eq!(agent.experiences().len(), 1);
-    assert_eq!(agent.experiences()[0].outcome, ExperienceOutcome::TookDamage);
+    assert_eq!(
+        agent.experiences()[0].outcome,
+        ExperienceOutcome::TookDamage
+    );
 }
 
 #[test]
