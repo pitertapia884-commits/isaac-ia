@@ -13,7 +13,7 @@ function image(width, height, color = [80, 80, 80]) {
 test("visual extractor returns a normalized color grid", () => {
   const result = analyzeImageData(image(64, 36));
   assert.equal(result.version, VISION_VERSION);
-  assert.equal(result.version, 2);
+  assert.equal(result.version, 3);
   assert.deepEqual(result.dimensions, { width: 64, height: 36 });
   assert.equal(result.grid.columns, 32);
   assert.equal(result.grid.rows, 18);
