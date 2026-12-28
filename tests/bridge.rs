@@ -1,6 +1,6 @@
 use isaac_ia::agent::{Agent, Mission, RunResult, VictoryGoal};
 use isaac_ia::bridge::{observe_and_decide, snapshot_to_observation};
-use isaac_ia::telemetry::{ActiveItem, PlayerSnapshot, RunSnapshot};
+use isaac_ia::telemetry::{ActiveItem, EntityPosition, EntitySnapshot, PlayerSnapshot, RunSnapshot};
 
 fn player(dead: bool) -> PlayerSnapshot {
     PlayerSnapshot {
@@ -35,6 +35,8 @@ fn snapshot(dead: bool) -> RunSnapshot {
     RunSnapshot {
         game: 0x2000,
         players: vec![player(dead)],
+        entities: vec![],
+        entity_read_status: "unavailable".into(),
         frame: 1234,
         shake: 0,
         pause: 0,
@@ -73,4 +75,42 @@ fn bridge_runs_one_agent_decision_from_a_browser_snapshot() {
     let decision = observe_and_decide(&mut agent, &snapshot(false));
     assert_eq!(decision.frame, 1234);
     assert_eq!(agent.experiences().len(), 0);
+}
+
+#[test]
+fn bridge_maps_player_enemy_projectile_and_pickup_entities() {
+    let mut sample = snapshot(false);
+    sample.entity_read_status = "available".into();
+    sample.entities = vec![
+        EntitySnapshot {
+            ptr: 0x9000, entity_type: 1, variant: 0, subtype: 0,
+            position: EntityPosition { x: 480.0, y: 270.0 },
+            screen_position: Some(EntityPosition { x: 480.0, y: 270.0 }),
+        },
+        EntitySnapshot {
+            ptr: 0xa000, entity_type: 10, variant: 2, subtype: 0,
+            position: EntityPosition { x: 620.0, y: 270.0 },
+            screen_position: Some(EntityPosition { x: 620.0, y: 270.0 }),
+        },
+        EntitySnapshot {
+            ptr: 0xb000, entity_type: 9, variant: 0, subtype: 0,
+            position: EntityPosition { x: 450.0, y: 250.0 },
+            screen_position: Some(EntityPosition { x: 450.0, y: 250.0 }),
+        },
+        EntitySnapshot {
+            ptr: 0xc000, entity_type: 5, variant: 100, subtype: 1,
+            position: EntityPosition { x: 520.0, y: 300.0 },
+            screen_position: Some(EntityPosition { x: 520.0, y: 300.0 }),
+        },
+    ];
+
+    let observation = snapshot_to_observation(&sample, "Isaac");
+    assert_eq!(observation.player_position, Some(isaac_ia::agent::Position { x: 480.0, y: 270.0 }));
+    let room = observation.room.unwrap();
+    assert_eq!(room.clear, Some(false));
+    assert_eq!(room.threats.len(), 2);
+    assert!(room.threats.iter().any(|threat| threat.is_projectile));
+    assert!(room.threats.iter().any(|threat| !threat.is_projectile));
+    assert_eq!(room.pickups.len(), 1);
+    assert_eq!(room.pickups[0].position.x, 520.0);
 }
