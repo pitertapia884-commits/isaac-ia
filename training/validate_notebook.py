@@ -110,6 +110,10 @@ def main() -> None:
     assert "'page_title': 'Items'" in id_join_code
     assert "target_build_verified'] = False" in id_join_code
     assert "conflicting_names" in id_join_code
+    assert "target_name_counts" in id_join_code
+    assert "target_identity_status" in id_join_code
+    assert "Recalculate conflicts AFTER removing historical identities" in id_join_code
+    assert "collectible / 474" not in id_join_code
 
     source_code = source_text(cells[4])
     assert "'segment_start_seconds', 'segment_end_seconds'" in source_code
