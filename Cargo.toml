@@ -6,6 +6,4 @@ description = "Autonomous agent for The Binding of Isaac: Repentance+"
 
 [dependencies]
 serde = { version = "1.0.230", features = ["derive"] }
-
-[dev-dependencies]
 serde_json = "1.0.157"
