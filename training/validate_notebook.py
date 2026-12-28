@@ -49,7 +49,7 @@ def main() -> None:
         parsed_code_cells += 1
 
     assert parsed_code_cells >= 13, "Unexpectedly few executable cells"
-    assert len(cells) >= 32, "Expected source, wiki, open-data, ID-join, export-audit and target-build review cells"
+    assert len(cells) >= 33, "Expected source, wiki, open-data, ID-join, export-audit, target-build queue and historical-marker profile cells"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
@@ -147,11 +147,22 @@ def main() -> None:
     ):
         assert required in review_queue_code, f"Missing target-build review-queue feature: {required}"
 
+    historical_profile_code = source_text(cells[32])
+    for required in (
+        "isaac_codex_historical_records_review.csv",
+        "isaac_codex_historical_markers_review.csv",
+        "isaac_codex_historical_marker_profile.json",
+        "marker_counts_by_version",
+        "unparsed_markers",
+        "No effects were verified or auto-approved",
+    ):
+        assert required in historical_profile_code, f"Missing historical-marker profiling feature: {required}"
+
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
         "40 player leads; 28 video/playlist candidates; category-first wiki crawl; "
-        "licensed Isaac Codex JSON ingestion; ID/name cross-check; structural export audit."
-
+        "licensed Isaac Codex JSON ingestion; ID/name cross-check; structural export audit; "
+        "historical marker profiling."
     )
 
 
