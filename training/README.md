@@ -63,6 +63,13 @@ The notebook now crawls high-value wiki categories recursively instead of taking
 - **CrafterLynx fresh-save progression:** the registry includes new-file episodes for first Hush with Blue Baby, a second save-file run, unlocking Greedier Mode and unlocking The Forgotten. The series description says it progresses from a fresh save toward Dead God. These are older Repentance (2021) videos, not Repentance+ data, and continuity/restarts still need review.
 - **Team Hitless specialist subset:** added candidate VODs for Tainted Lost no-hit/no-damage, a fresh-file Isaac-to-Lamb run and Challenge 37. These are not the core policy dataset: the challenge rules permit restarts, entries are selected for exceptional hitless success, and exact builds/permissions require review. Use only as a specialist combat-positioning subset if an uninterrupted VOD is confirmed.
 
+### Name/ID resolution for collectible and trinket facts
+
+- The core wiki crawl now prioritizes the [Item ID index](https://bindingofisaacrebirth.wiki.gg/wiki/Item_id) as well as the [Trinkets](https://bindingofisaacrebirth.wiki.gg/wiki/Trinkets) article. Collectibles use entity IDs in the `5.100.x` namespace; trinkets use `5.350.x`.
+- A new Colab step requests the rendered wiki tables, extracts rows with those exact namespaces, preserves page revision IDs, and joins Isaac Codex summaries using both `entity_type` and numeric ID. Collectible 15 and trinket 15 therefore remain separate entities.
+- Conflicting names are recorded as conflicts; missing matches stay missing. The join does not invent item names or silently choose one.
+- The named export remains a candidate dataset with `target_build_verified=false`. It still needs current Repentance+ 1.9.7.22 cross-checks; the Codex summaries cite an older fixed wiki revision.
+
 ## Demonstration schema
 
 - `schemas/demonstration-v2.schema.json`: professional full-run source metadata, timestamped observations, low-level actions, strategic decisions, outcomes and annotation provenance.
