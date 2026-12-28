@@ -49,7 +49,7 @@ def main() -> None:
         parsed_code_cells += 1
 
     assert parsed_code_cells >= 13, "Unexpectedly few executable cells"
-    assert len(cells) >= 33, "Expected source, wiki, open-data, ID-join, export-audit, target-build queue and historical-marker profile cells"
+    assert len(cells) >= 34, "Expected source, wiki, open-data, ID-join, export-audit, target-build queue, historical-marker profile and independent-review packet cells"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
@@ -173,6 +173,25 @@ def main() -> None:
         "No effects were verified or auto-approved",
     ):
         assert required in historical_profile_code, f"Missing historical-marker profiling feature: {required}"
+
+    independent_review_code = source_text(cells[33])
+    for required in (
+        "# CELL VERSION: v1",
+        "isaac_codex_historical_independent_review_queue.csv",
+        "isaac_codex_historical_independent_event_queue.csv",
+        "isaac_codex_historical_independent_review_manifest.json",
+        "ISAACGURU_REFERENCE_URL",
+        "bulk_reuse_permission",
+        "review_verdict",
+        "expected_objects != 71",
+        "expected_events != 149",
+        "No facts were verified or auto-approved",
+        "No model training was started",
+    ):
+        assert required in independent_review_code, f"Missing independent historical review feature: {required}"
+    assert "requests.get" not in independent_review_code
+    assert "requests.post" not in independent_review_code
+    assert "target_build_verified'] = True" not in independent_review_code
 
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
