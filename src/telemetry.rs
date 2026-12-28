@@ -43,9 +43,32 @@ pub struct PlayerSnapshot {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct EntityPosition {
+    pub x: f32,
+    pub y: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EntitySnapshot {
+    pub ptr: u32,
+    #[serde(rename = "type")]
+    pub entity_type: i32,
+    pub variant: i32,
+    pub subtype: i32,
+    pub position: EntityPosition,
+    pub screen_position: Option<EntityPosition>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RunSnapshot {
     pub game: u32,
     pub players: Vec<PlayerSnapshot>,
+    #[serde(default)]
+    pub entities: Vec<EntitySnapshot>,
+    #[serde(default)]
+    pub entity_read_status: String,
     pub frame: u32,
     pub shake: i32,
     pub pause: u32,
