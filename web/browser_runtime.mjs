@@ -3,6 +3,7 @@
 // automatically; the agent loop will be enabled after perception is validated.
 import { readRunSnapshot } from "./telemetry.js";
 import { analyzeImageData } from "./vision.mjs";
+import { createAgentController } from "./agent.mjs";
 
 const INPUT_SOURCE = "isaac-ai";
 const ALLOWED_KEYS = new Set([
@@ -13,6 +14,7 @@ export function createBrowserRuntime(win = window) {
   const pressed = new Set();
   let destroyed = false;
   let lastInputAt = 0;
+  const agents = new Set();
 
   function read() {
     if (destroyed) throw new Error("ISAAC AI browser runtime is stopped");
@@ -268,6 +270,8 @@ export function createBrowserRuntime(win = window) {
 
   function stop() {
     if (destroyed) return;
+    for (const agent of agents) agent.stop();
+    agents.clear();
     releaseAll();
     win.removeEventListener?.("blur", onBlur);
     win.document?.removeEventListener?.("visibilitychange", onVisibility);
@@ -279,7 +283,7 @@ export function createBrowserRuntime(win = window) {
   win.addEventListener?.("blur", onBlur);
   win.document?.addEventListener?.("visibilitychange", onVisibility);
 
-  return {
+  const api = {
     read,
     captureFrame,
     observeVisual,
@@ -290,6 +294,12 @@ export function createBrowserRuntime(win = window) {
     release,
     releaseAll,
     tap,
+    createAgent(options = {}) {
+      if (destroyed) throw new Error("ISAAC AI browser runtime is stopped");
+      const agent = createAgentController(api, win, options);
+      agents.add(agent);
+      return agent;
+    },
     stop,
     status: () => ({
       active: !destroyed,
@@ -297,8 +307,10 @@ export function createBrowserRuntime(win = window) {
       lastInputAt,
       injectionAvailable: typeof win.isaacInjectKey === "function",
       guestAvailable: !!win.isaacGuest,
+      agentCount: agents.size,
     }),
   };
+  return api;
 }
 
 export function installBrowserRuntime(win = window) {
