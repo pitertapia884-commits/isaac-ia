@@ -49,7 +49,7 @@ def main() -> None:
         parsed_code_cells += 1
 
     assert parsed_code_cells >= 13, "Unexpectedly few executable cells"
-    assert len(cells) >= 31, "Expected source, wiki, open-data, ID-join and export-audit cells"
+    assert len(cells) >= 32, "Expected source, wiki, open-data, ID-join, export-audit and target-build review cells"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
@@ -136,6 +136,16 @@ def main() -> None:
     assert "anothermatt-vod-2967265703" in source_code
     assert "maflatv-fresh-save-archive-index" in source_code
     assert "speedrun.com/api" not in "\\n".join(source_text(c) for c in cells)
+
+    review_queue_code = source_text(cells[31])
+    for required in (
+        "isaac_codex_target_build_review_queue.csv",
+        "isaac_codex_historical_priority_review.csv",
+        "high_historical_marker",
+        "Repentance+ 1.9.7.22",
+        "All records remain pending",
+    ):
+        assert required in review_queue_code, f"Missing target-build review-queue feature: {required}"
 
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
