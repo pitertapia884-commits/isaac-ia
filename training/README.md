@@ -116,3 +116,10 @@ This is an inventory only. An Added/Removed marker is not proof that a gameplay 
 ### Historical marker parser correction — 2026-12-28
 
 The first profiling run classified all 71 marker strings as `UNPARSED`. The parser had anchored its pattern to the entire line, even though a marker can be followed by additional summary text. Cell 33 searches for the `[Added in ...]` or `[Removed in ...]` tags within each marker string. The diagnostic then showed that a single stored summary line can contain both tags, so the parser now uses `re.finditer()` and emits one row per individual tag. The profile distinguishes source-line count from individual version-tag count and records with multiple tags. Re-run cell 33 to regenerate the CSV and JSON reports. This only parses version-note labels; it does not verify item effects or target-build compatibility.
+
+
+### Compound historical labels — 2026-12-28
+
+The historical marker profiler now preserves each original bracketed tag and its complete source line while deriving separate history-event rows only when a slash-separated continuation explicitly contains another `Added in` or `Removed in` clause. For example, `[Added in Afterbirth / Removed in Repentance]` becomes two pending event rows: Added / Afterbirth and Removed / Repentance. The CSV retains the original combined label in `marker_version_raw` and `marker_text`, and includes event index/count and parse status.
+
+Version labels without an explicit second action are not split. In particular, `Afterbirth †` remains literal and is not silently normalized. The JSON profile now reports raw label counts, expanded event counts, compound/unresolved counts, and action/version counts over derived events. These are historical annotations only: all effects remain pending independent verification for Repentance+ 1.9.7.22; no facts are auto-approved and no training starts.
