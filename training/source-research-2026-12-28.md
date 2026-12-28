@@ -100,7 +100,7 @@ Published 2025-01-12. Listed event timestamps:
 - 48:06 — Epic Fetus
 - 1:08:14 — Gold Heart
 
-The creator's descriptions state that full livestreams are reuploaded separately in a "Directos completos" playlist, but the exact playlist URL has not yet been resolved. These edited guide uploads should be used as **unlock-event indexes and strategy-reference pointers**, not as ground-truth movement demonstrations or full-run VODs. The full live VODs are the preferred target for behavioral annotation.
+The creator's descriptions state that full livestreams are reuploaded separately in a "Directos completos" playlist, but the exact playlist URL has not yet been resolved. One direct archive entry has been found: [VOD — The Binding of Isaac, full stream 2026-07-01](https://www.youtube.com/watch?v=TVShg9IrJlM), from the [CrafterLynx VOD channel](https://www.youtube.com/@crafterlynxvods). It is a useful full-stream candidate, but the actual run boundaries, build, continuity, mods and permission still need review. These edited guide uploads should be used as **unlock-event indexes and strategy-reference pointers**, not as ground-truth movement demonstrations or full-run VODs. The full live VODs are the preferred target for behavioral annotation.
 
 ### Cobalt Streak — challenge/deathless series candidates
 
