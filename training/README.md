@@ -95,3 +95,8 @@ The source registry now includes 28 discovery records total (not 28 verified tra
 - Only verified annotations from sources whose use is permitted should enter supervised training.
 - Keep failures and losses; label their outcomes accurately rather than discarding them.
 - Keep copyrighted game images/video and third-party recordings subject to their own terms. Do not commit raw video or large media to Git.
+
+
+### Colab name-join correction — 2026-12-28
+
+The Codex candidate export already contains an intentionally empty `entity_name` field. The wiki identity index also supplies `entity_name`; merging both under the same name caused pandas to suffix the columns and the later lookup to fail with `KeyError: 'entity_name'`. The notebook now renames the wiki field to `resolved_entity_name` before the merge and explicitly copies that resolved value into the canonical `entity_name` field. The validator checks this contract. The collectible source metadata now records the canonical `Items` page rather than the redirect alias. This is a schema/join correction only; it does not verify target-build facts or start model training.
