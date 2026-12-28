@@ -5,6 +5,7 @@ export const AGENT_VERSION = 1;
 
 const ENTITY = Object.freeze({ PLAYER: 1, PROJECTILE: 9, NPC: 10, PICKUP: 5 });
 const EXIT_ORDER = Object.freeze(["up", "right", "down", "left"]);
+const EXIT_KEYS = Object.freeze({ up: "w", right: "d", down: "s", left: "a" });
 const EXIT_TARGETS = Object.freeze({
   up: { x: 480, y: 34 },
   right: { x: 926, y: 270 },
@@ -121,7 +122,7 @@ export function planAgentAction(state, mission, memory = {}, navigation = {}) {
     const target = EXIT_TARGETS[direction];
     const dx = target.x - player.x;
     const dy = target.y - player.y;
-    const key = moveKey(dx, dy) ?? direction.slice(0, 1);
+    const key = moveKey(dx, dy) ?? EXIT_KEYS[direction];
     return {
       kind: "explore",
       keys: [key],
