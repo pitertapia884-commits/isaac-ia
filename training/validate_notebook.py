@@ -98,7 +98,9 @@ def main() -> None:
     assert "'Item_id'" in wiki_code and "'Trinkets'" in wiki_code
 
     id_join_code = source_text(cells[29])
-    assert "extract_entity_index('Item_id', 'collectible', '5.100')" in id_join_code
+    assert "extract_entity_index('Items', 'collectible', '5.100')" in id_join_code
+    assert "resolved title:" in id_join_code
+    assert "HTML preview:" in id_join_code
     assert "extract_entity_index('Trinkets', 'trinket', '5.350')" in id_join_code
     assert "validate='many_to_one'" in id_join_code
     assert "target_build_verified'] = False" in id_join_code
