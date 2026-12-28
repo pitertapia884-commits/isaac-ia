@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createBrowserRuntime } from "./browser_runtime.js";
+import { createBrowserRuntime } from "./browser_runtime.mjs";
 
 function makeWindow() {
   const events = [];
