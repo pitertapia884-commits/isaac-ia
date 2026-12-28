@@ -70,18 +70,21 @@ test("player detector proposes a compact pale sprite and ignores HUD-side blobs"
     }
   };
   // Head and body are separated by a small gap, as in the inspected live frame.
-  paint(151, 60, 169, 72);
-  paint(155, 74, 165, 80);
+  paint(150, 58, 178, 76);
+  paint(155, 78, 173, 96);
   paint(10, 20, 25, 35); // HUD-like pale patch outside the playfield center.
+  paint(20, 145, 70, 178); // Large HUD-like panel near the lower edge.
+  paint(140, 124, 158, 142); // Small pale fragment, not player-sized.
 
   const candidates = detectPlayerCandidates(frame);
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].label, "player_candidate");
   assert.equal(candidates[0].confidence, null);
   assert.equal(candidates[0].center.x, 0.5);
-  assert.ok(candidates[0].center.y > 0.3 && candidates[0].center.y < 0.5);
-  assert.ok(candidates[0].geometry.width >= 18);
-  assert.ok(candidates[0].geometry.height >= 20);
+  assert.ok(candidates[0].center.y > 0.3 && candidates[0].center.y < 0.6);
+  assert.ok(candidates[0].geometry.width >= 28);
+  assert.ok(candidates[0].geometry.height >= 28);
+  assert.ok(candidates.every((candidate) => candidate.center.y < 0.82));
 });
 
 test("player detector returns no semantic claim for a flat frame", () => {
