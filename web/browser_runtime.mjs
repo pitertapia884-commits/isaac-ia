@@ -276,6 +276,7 @@ export function createBrowserRuntime(win = window) {
     if (destroyed) return;
     for (const agent of agents) agent.stop();
     agents.clear();
+    demonstrationRecorder.stop();
     releaseAll();
     win.removeEventListener?.("blur", onBlur);
     win.document?.removeEventListener?.("visibilitychange", onVisibility);
