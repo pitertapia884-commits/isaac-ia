@@ -70,3 +70,46 @@ test("input is blocked when the game is paused or the tab is hidden", () => {
   assert.throws(() => runtime.press("d"), /paused/);
   runtime.stop();
 });
+
+
+test("browser runtime captures the largest game canvas as a PNG frame", () => {
+  const { win } = makeWindow();
+  const small = {
+    width: 320, height: 180,
+    getBoundingClientRect() { return { x: 0, y: 0, width: 320, height: 180 }; },
+    toDataURL() { return "data:image/png;base64,c21hbGw="; },
+  };
+  const game = {
+    width: 960, height: 540,
+    getBoundingClientRect() { return { x: 10, y: 20, width: 960, height: 540 }; },
+    toDataURL(type) {
+      assert.equal(type, "image/png");
+      return "data:image/png;base64,Z2FtZQ==";
+    },
+  };
+  win.document.querySelectorAll = () => [small, game];
+  const runtime = createBrowserRuntime(win);
+  const frame = runtime.captureFrame();
+  assert.equal(frame.ok, true);
+  assert.equal(frame.frame, 321);
+  assert.equal(frame.width, 960);
+  assert.equal(frame.height, 540);
+  assert.equal(frame.dataUrl, "data:image/png;base64,Z2FtZQ==");
+  assert.deepEqual(frame.display, { x: 10, y: 20, width: 960, height: 540 });
+  runtime.stop();
+});
+
+test("browser runtime reports a blocked canvas capture without crashing", () => {
+  const { win } = makeWindow();
+  win.document.querySelectorAll = () => [{
+    width: 480,
+    height: 270,
+    toDataURL() { const error = new Error("tainted"); error.name = "SecurityError"; throw error; },
+  }];
+  const runtime = createBrowserRuntime(win);
+  assert.deepEqual(runtime.captureFrame(), {
+    ok: false,
+    reason: "canvas is not origin-clean; browser blocked pixel capture",
+  });
+  runtime.stop();
+});
