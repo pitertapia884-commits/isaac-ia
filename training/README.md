@@ -111,3 +111,8 @@ After running the target-build review queue cell, run the next notebook cell to 
 - `isaac_codex_historical_marker_profile.json`: counts by marker version/action, multiple-marker count and any unparsed marker strings.
 
 This is an inventory only. An Added/Removed marker is not proof that a gameplay effect changed or that it is incompatible with Repentance+ 1.9.7.22. Every fact remains pending independent source review; no model training is started.
+
+
+### Historical marker parser correction — 2026-12-28
+
+The first profiling run classified all 71 marker strings as `UNPARSED`. The parser had anchored its pattern to the entire line, even though a marker can be followed by additional summary text. Cell 33 now searches for the `[Added in ...]` or `[Removed in ...]` tag within each marker string. Re-run cell 33 to regenerate the CSV and JSON reports. This only parses version-note labels; it does not verify item effects or target-build compatibility.
