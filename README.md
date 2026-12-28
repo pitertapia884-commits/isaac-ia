@@ -57,6 +57,14 @@ To save the current game image as a PNG that can be attached for visual inspecti
 await window.isaacAI.downloadFrame()
 ```
 
+To export one reproducible training sample (PNG embedded in JSON, extractor version, visual descriptors, and an empty annotation list ready for verified labels):
+
+```js
+await window.isaacAI.downloadTrainingSample()
+```
+
+The JSON sample is intentionally marked `unlabeled`; its allowed annotation labels are `player`, `enemy`, `projectile`, `door`, `pickup`, `obstacle`, and `other`. Do not train a classifier from unverified candidate regions.
+
 The visual extractor produces a normalized RGB grid plus contrast-based candidate regions with normalized area, aspect ratio, fill ratio, mean color, color variance, luminance, and contrast descriptors. It does not yet identify Isaac, enemies, projectiles, doors, or pickups; candidate labels remain `unknown` rather than being guessed. These descriptors are inputs for the upcoming labeled-sample and classifier pipeline. Capture is asynchronous and requires browser support for `HTMLCanvasElement.captureStream()`.
 
 Stop and release any held inputs with:
