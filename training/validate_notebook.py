@@ -153,10 +153,13 @@ def main() -> None:
         "isaac_codex_historical_markers_review.csv",
         "isaac_codex_historical_marker_profile.json",
         "marker_counts_by_version",
-        "re.search",
+        "re.finditer",
         "flags=re.IGNORECASE",
         "Added|Removed",
-        "unparsed_markers",
+        "marker_source_line",
+        "individual_version_tag_count",
+        "records_with_multiple_version_tags",
+        "unparsed_line_count",
         "No effects were verified or auto-approved",
     ):
         assert required in historical_profile_code, f"Missing historical-marker profiling feature: {required}"
