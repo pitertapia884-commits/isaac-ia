@@ -69,6 +69,49 @@ test("agent probes the configured cardinal exit when the room is clear", () => {
   assert.equal(decision.exitDirection, "right");
 });
 
+
+test("agent rotates its exit direction after entering a new room", async () => {
+  let position = { x: 480, y: 270 };
+  const runtime = {
+    read() {
+      return {
+        ok: true,
+        frame: 100,
+        paused: false,
+        playerAlive: true,
+        snapshot: {
+          entities: [{ type: 1, screenPosition: position }],
+          entityReadStatus: "available",
+          players: [{ damageCooldown: 0, actives: [] }],
+        },
+      };
+    },
+    observeVisual: async () => ({ ok: false, reason: "not needed" }),
+    press() {},
+    releaseAll() {},
+  };
+  const win = {
+    document: { hidden: false },
+    setTimeout() { return 1; },
+    clearTimeout() {},
+    localStorage: { getItem() { return null; }, setItem() {} },
+  };
+  const controller = createAgentController(runtime, win);
+
+  const first = await controller.step();
+  assert.equal(first.decision.exitDirection, "up");
+
+  position = { x: 480, y: 40 };
+  await controller.step();
+
+  position = { x: 480, y: 270 };
+  const enteredRoom = await controller.step();
+  assert.equal(enteredRoom.decision.kind, "explore");
+  assert.equal(enteredRoom.decision.exitDirection, "right");
+  assert.equal(controller.status().exitDirection, "right");
+  controller.stop();
+});
+
 test("agent refuses to invent movement without a player position", () => {
   const decision = planAgentAction(state({ playerPosition: null, roomClear: true }), { goal: "mom" });
   assert.equal(decision.kind, "observe");
