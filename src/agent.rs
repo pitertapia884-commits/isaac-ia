@@ -240,16 +240,15 @@ impl Agent {
             .threats
             .iter()
             .find(|threat| threat.is_projectile && threat.dangerous)
+            && observation.player_position.is_some()
         {
-            if observation.player_position.is_some() {
-                return self.decision(
-                    observation.frame,
-                    StrategicGoal::Survive,
-                    Action::MoveAwayFrom(projectile.position),
-                    "Hay un proyectil peligroso identificado; priorizar la evasión.",
-                    0.75,
-                );
-            }
+            return self.decision(
+                observation.frame,
+                StrategicGoal::Survive,
+                Action::MoveAwayFrom(projectile.position),
+                "Hay un proyectil peligroso identificado; priorizar la evasión.",
+                0.75,
+            );
         }
 
         if let Some(enemy) = room.threats.iter().find(|threat| !threat.is_projectile) {
