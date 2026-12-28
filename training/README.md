@@ -44,6 +44,9 @@ See [source-research-2026-12-28.md](./source-research-2026-12-28.md) for the rev
 
 ### Additional gameplay candidates
 
+- **CrafterLynx VOD channel:** a direct [full-stream archive example from 2026-07-01](https://www.youtube.com/watch?v=TVShg9IrJlM) has now been added as a gameplay-VOD candidate. It is not approved yet: confirm the build, run boundaries, continuity, mods and permission. The broader playlist link remains unresolved.
+
+
 - **Sinvicta #730** is an adverse-run candidate by title; its outcome, version and reset policy remain unknown.
 - **AnotherMatt !GAUNTLET+** is a long-form challenge VOD index; verify mod rules and the original stream before use.
 - **Northernlion's The Streaming of Isaac** is a large historical variety archive, not an expert-only or Repentance+ source. Use only as a separate, older-version diversity set.
