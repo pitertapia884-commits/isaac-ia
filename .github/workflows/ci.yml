@@ -22,4 +22,4 @@ jobs:
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test --all-targets
       - name: Test browser telemetry
-        run: node --test web/telemetry.test.mjs web/browser_runtime.test.mjs web/vision.test.mjs
+        run: node --test web/telemetry.test.mjs web/browser_runtime.test.mjs web/vision.test.mjs web/agent.test.mjs
