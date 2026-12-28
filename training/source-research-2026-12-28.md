@@ -261,3 +261,8 @@ A full recording ending in a loss is still a complete uninterrupted **failed run
 - Cobalt Streak: https://www.youtube.com/@CobaltStreak
 - Sinvicta: https://www.youtube.com/@Sinvicta
 - AnotherMatt: https://www.twitch.tv/anothermatt_
+
+
+### Colab entity-name merge correction — 2026-12-28
+
+A subsequent Colab execution exposed a pandas `KeyError: 'entity_name'` after the Codex candidate frame (which already has an empty `entity_name` field) was merged with the wiki identity index (also containing `entity_name`). Pandas suffixed the colliding fields, so the canonical name column no longer existed. The notebook now renames the wiki field to `resolved_entity_name` before merging and then assigns it to `entity_name`. The source metadata identifies the canonical `Items` page. This fixes the column contract; it does not imply that all names/effects are verified for the target build.
