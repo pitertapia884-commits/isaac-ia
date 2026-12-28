@@ -75,8 +75,8 @@ def main() -> None:
     appended_count = sum(len(node.args[0].elts) for node in video_extends)
     video_candidate_count = len(video_rows) + len(video_appends) + appended_count
     assert len(player_rows) == 40, f"Expected 40 discovery leads, got {len(player_rows)}"
-    assert video_candidate_count == 15, (
-        f"Expected 15 video/playlist candidates, got {video_candidate_count}"
+    assert video_candidate_count == 28, (
+        f"Expected 28 video/playlist candidates, got {video_candidate_count}"
     )
 
     codex_code = source_text(cells[25])
@@ -103,11 +103,17 @@ def main() -> None:
     assert "validate='many_to_one'" in id_join_code
     assert "target_build_verified'] = False" in id_join_code
     assert "conflicting_names" in id_join_code
+
+    source_code = source_text(cells[4])
+    assert "'segment_start_seconds', 'segment_end_seconds'" in source_code
+    assert "cobalt-vod-2026-12-01-deathless" in source_code
+    assert "anothermatt-vod-2967265703" in source_code
+    assert "maflatv-fresh-save-archive-index" in source_code
     assert "speedrun.com/api" not in "\\n".join(source_text(c) for c in cells)
 
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
-        "40 player leads; 15 video/playlist candidates; category-first wiki crawl; "
+        "40 player leads; 28 video/playlist candidates; category-first wiki crawl; "
         "licensed Isaac Codex JSON ingestion; ID/name cross-check."
 
     )
