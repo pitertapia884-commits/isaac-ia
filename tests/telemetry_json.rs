@@ -1,4 +1,4 @@
-use isaac_ia::telemetry::{ActiveItem, CollectibleCount, PlayerSnapshot, PocketItem, RunSnapshot};
+use isaac_ia::telemetry::{ActiveItem, CollectibleCount, EntityPosition, EntitySnapshot, PlayerSnapshot, PocketItem, RunSnapshot};
 
 #[test]
 fn telemetry_json_round_trip() {
@@ -31,6 +31,15 @@ fn telemetry_json_round_trip() {
             ],
             collectibles: 8,
         }],
+        entities: vec![EntitySnapshot {
+            ptr: 0x9000,
+            entity_type: 10,
+            variant: 2,
+            subtype: 0,
+            position: EntityPosition { x: 620.0, y: 270.0 },
+            screen_position: Some(EntityPosition { x: 520.0, y: 220.0 }),
+        }],
+        entity_read_status: "available".into(),
         frame: 604,
         shake: 0,
         pause: 0,
