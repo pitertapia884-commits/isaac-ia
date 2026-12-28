@@ -371,7 +371,7 @@ export function createAgentController(runtime, win = window, defaults = {}) {
     status = "starting";
     lastError = null;
     timer = win.setTimeout(loop, 0);
-    return status();
+    return currentStatus();
   }
 
   function stop() {
@@ -380,7 +380,7 @@ export function createAgentController(runtime, win = window, defaults = {}) {
     timer = null;
     runtime.releaseAll();
     status = "stopped";
-    return status();
+    return currentStatus();
   }
 
   function currentStatus() {
