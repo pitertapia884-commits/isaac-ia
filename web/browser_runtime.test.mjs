@@ -277,6 +277,10 @@ test("browser runtime creates and stops an agent controller", () => {
   assert.equal(agent.status().active, false);
   assert.equal(agent.status().status, "idle");
   assert.equal(runtime.status().agentCount, 1);
+  const started = agent.start({ character: "???", goal: "mega_satan" });
+  assert.equal(started.active, true);
+  assert.equal(started.mission.character, "???");
+  assert.equal(agent.start({ character: "Isaac", goal: "mom" }).mission.character, "???");
   agent.stop();
   assert.equal(agent.status().status, "stopped");
   runtime.stop();
