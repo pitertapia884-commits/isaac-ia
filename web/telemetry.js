@@ -74,19 +74,35 @@ function readActiveItem(G, manager, player, slot) {
   };
 }
 
-function readCollectibleTotal(G, player) {
+function readCollectibleCounts(G, player) {
   const begin = G.u32(player + P_COLLECTIBLES);
   const end = G.u32(player + P_COLLECTIBLES + 4);
 
-  if (!begin || end <= begin || end - begin > MAX_COLLECTIBLE_VECTOR_BYTES) {
-    return 0;
+  if (
+    !begin ||
+    end <= begin ||
+    end - begin > MAX_COLLECTIBLE_VECTOR_BYTES ||
+    (begin & 3) !== 0 ||
+    (end & 3) !== 0
+  ) {
+    return [];
   }
 
-  let total = 0;
+  const counts = [];
   for (let address = begin; address < end; address += 4) {
-    total += s32(G.u32(address));
+    const count = s32(G.u32(address));
+    if (count > 0) {
+      counts.push({ id: (address - begin) / 4, count });
+    }
   }
-  return total;
+  return counts;
+}
+
+function readCollectibleTotal(G, player) {
+  return readCollectibleCounts(G, player).reduce(
+    (total, item) => total + item.count,
+    0,
+  );
 }
 
 function readPlayerSnapshot(G, manager, player) {
@@ -115,6 +131,7 @@ function readPlayerSnapshot(G, manager, player) {
       s32(G.u32(player + P_TRINKETS)),
       s32(G.u32(player + P_TRINKETS + 4)),
     ],
+    collectibleCounts: readCollectibleCounts(G, player),
     collectibles: readCollectibleTotal(G, player),
   };
 }
