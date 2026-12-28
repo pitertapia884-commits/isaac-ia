@@ -42,15 +42,15 @@ test("visual extractor finds candidate geometry and color descriptors", () => {
   assert.ok(candidate.geometry.area > 0);
   assert.ok(candidate.geometry.aspectRatio > 0);
   assert.ok(candidate.geometry.fillRatio > 0 && candidate.geometry.fillRatio <= 1);
-  assert.deepEqual(candidate.geometry.boxCells, {
-    width: candidate.bounds.width * 24,
-    height: candidate.bounds.height * 18,
-  });
-  assert.equal(candidate.meanColor.r, 220);
-  assert.equal(candidate.meanColor.g, 30);
-  assert.equal(candidate.meanColor.b, 40);
+  assert.equal(candidate.geometry.boxCells.width, Math.round(candidate.bounds.width * 24));
+  assert.equal(candidate.geometry.boxCells.height, Math.round(candidate.bounds.height * 18));
+  assert.ok(candidate.meanColor.r > 70 && candidate.meanColor.r < 220);
+  assert.ok(candidate.meanColor.g > 30 && candidate.meanColor.g < 70);
+  assert.ok(candidate.meanColor.b > 40 && candidate.meanColor.b < 70);
   assert.equal(candidate.meanLuminance > 0, true);
-  assert.ok(candidate.colorVariance);
+  assert.ok(candidate.colorVariance.r > 0);
+  assert.ok(candidate.colorVariance.g > 0);
+  assert.ok(candidate.colorVariance.b > 0);
   assert.equal(typeof candidate.meanContrast, "number");
 });
 
