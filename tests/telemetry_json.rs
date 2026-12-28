@@ -26,7 +26,7 @@ fn telemetry_json_round_trip() {
             pockets: vec![Some(PocketItem { id: 42, kind: 1 }), None],
             trinkets: [12, 0],
             collectible_counts: vec![
-                CollectibleCount { id: 1, count: 2 },
+                CollectibleCount { id: 1, count: 7 },
                 CollectibleCount { id: 7, count: 1 },
             ],
             collectibles: 8,
