@@ -34,6 +34,50 @@ export function createBrowserRuntime(win = window) {
     };
   }
 
+
+  function findGameCanvas() {
+    const canvases = [...(win.document?.querySelectorAll?.("canvas") ?? [])];
+    return canvases
+      .filter((canvas) => Number(canvas.width) > 0 && Number(canvas.height) > 0)
+      .sort((a, b) => (b.width * b.height) - (a.width * a.height))[0] ?? null;
+  }
+
+  // Captures the largest rendered canvas. The PNG can later be sent to a
+  // vision worker; this function does not pretend to classify game objects.
+  function captureFrame() {
+    if (destroyed) throw new Error("ISAAC AI browser runtime is stopped");
+    const canvas = findGameCanvas();
+    if (!canvas) return { ok: false, reason: "game canvas unavailable" };
+    try {
+      const rect = canvas.getBoundingClientRect?.();
+      const dataUrl = canvas.toDataURL("image/png");
+      if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/png")) {
+        return { ok: false, reason: "canvas did not return a PNG image" };
+      }
+      const state = read();
+      return {
+        ok: true,
+        frame: state.ok ? state.frame : null,
+        width: canvas.width,
+        height: canvas.height,
+        display: rect ? {
+          x: rect.x,
+          y: rect.y,
+          width: rect.width,
+          height: rect.height,
+        } : null,
+        dataUrl,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        reason: error?.name === "SecurityError"
+          ? "canvas is not origin-clean; browser blocked pixel capture"
+          : "canvas capture failed: " + String(error?.message ?? error),
+      };
+    }
+  }
+
   function assertCanInput() {
     if (destroyed) throw new Error("ISAAC AI browser runtime is stopped");
     if (typeof win.isaacInjectKey !== "function") {
