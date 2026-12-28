@@ -141,6 +141,42 @@ test("browser runtime rejects a black stream capture instead of downloading it",
   runtime.stop();
 });
 
+test("browser runtime exposes visual features from a captured frame", async () => {
+  const { win } = makeWindow();
+  win.document.querySelectorAll = () => [{
+    width: 8, height: 8,
+    captureStream() { return { getTracks: () => [{ stop() {} }] }; },
+  }];
+  win.document.createElement = (tag) => {
+    if (tag === "video") return { readyState: 2, async play() {}, pause() {}, srcObject: null };
+    if (tag === "img") return { src: "", async decode() {} };
+    if (tag === "canvas") return {
+      width: 0, height: 0,
+      getContext() { return {
+        drawImage() {},
+        getImageData() {
+          const data = new Uint8ClampedArray(8 * 8 * 4);
+          for (let i = 0; i < data.length; i += 4) {
+            data[i] = 40; data[i + 1] = 50; data[i + 2] = 60; data[i + 3] = 255;
+          }
+          return { width: 8, height: 8, data };
+        },
+      }; },
+      toDataURL() { return "data:image/png;base64,ZmFrZQ=="; },
+    };
+    throw new Error("unexpected element " + tag);
+  };
+  win.requestAnimationFrame = (fn) => fn();
+  const runtime = createBrowserRuntime(win);
+  const result = await runtime.observeVisual();
+  assert.equal(result.ok, true);
+  assert.equal(result.frame, 321);
+  assert.equal(result.perception.semanticStatus, "unclassified");
+  assert.equal(result.perception.dimensions.width, 8);
+  assert.equal(result.perception.grid.rgb.length, 32 * 18);
+  runtime.stop();
+});
+
 test("browser runtime downloads a verified captured frame", async () => {
   const { win } = makeWindow();
   let clicked = false;
