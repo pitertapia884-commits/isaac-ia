@@ -22,7 +22,7 @@ Open [isaac_colab.ipynb](./isaac_colab.ipynb) in Google Colab. It:
 - saves run manifests and creates a CSV queue for reviewing linked videos and annotating short segments;
 - defines a timestamped demonstration record and a quality gate for supervised samples.
 
-The notebook does **not** download or redistribute third-party videos, infer hidden keyboard inputs, or claim that leaderboard metadata is a labeled training set. It must be run in Colab to resolve current API IDs and save the manifests. The 34-character target remains unresolved until the returned category list confirms its exact name and rules.
+The notebook does **not** download or redistribute third-party videos, infer hidden keyboard inputs, or claim that leaderboard metadata is a labeled training set. It must be run in Colab to resolve current API IDs and save the manifests. Its Speedrun.com normalizer accepts embedded player collections returned either as a direct list or as an object containing `data`. The 34-character target remains unresolved until the returned category list confirms its exact name and rules.
 
 ## Dataset quality rules
 
