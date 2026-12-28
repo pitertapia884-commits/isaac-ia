@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "targetGame": "The Binding of Isaac: Repentance+",
+  "sourceSnapshot": "IsaacGuru Item Laboratory; Repentance+ data updated 2026-12-25; source announcement identifies game version 1.9.7.22",
+  "items": [
+    {
+      "id": 1,
+      "kind": "collectible",
+      "name": "The Sad Onion",
+      "dlc": "rebirth",
+      "quality": null,
+      "description": "Increases tears by 0.7.",
+      "unlockRequirement": null,
+      "effects": ["tears_up"],
+      "statChanges": [
+        {"stat":"tears","operation":"add","value":0.7,"unit":"tears"}
+      ],
+      "sources": [
+        {"name":"IsaacGuru Item Laboratory","url":"https://isaacguru.com/item/c1","scope":"Repentance+ item description and documented Abyss interaction"}
+      ],
+      "confidence": "source_confirmed",
+      "livePortVerified": false
+    },
+    {
+      "id": 2,
+      "kind": "collectible",
+      "name": "The Inner Eye",
+      "dlc": "rebirth",
+      "quality": null,
+      "description": "Fires three tears in a spread and applies a 0.51 fire-rate multiplier.",
+      "unlockRequirement": null,
+      "effects": ["shot_spread", "fire_rate_multiplier"],
+      "statChanges": [
+        {"stat":"fire_rate","operation":"multiply","value":0.51,"unit":"multiplier"},
+        {"stat":"tears_fired_per_attack","operation":"set","value":3.0,"unit":"tears"}
+      ],
+      "sources": [
+        {"name":"IsaacGuru Item Laboratory","url":"https://isaacguru.com/item/c2","scope":"Repentance+ item description and documented Abyss interaction"}
+      ],
+      "confidence": "source_confirmed",
+      "livePortVerified": false
+    },
+    {
+      "id": 3,
+      "kind": "collectible",
+      "name": "Spoon Bender",
+      "dlc": "rebirth",
+      "quality": null,
+      "description": "Grants homing tears.",
+      "unlockRequirement": null,
+      "effects": ["homing_tears"],
+      "statChanges": [],
+      "sources": [
+        {"name":"IsaacGuru Item Laboratory","url":"https://isaacguru.com/item/c3","scope":"Repentance+ item description and documented Abyss interaction"}
+      ],
+      "confidence": "source_confirmed",
+      "livePortVerified": false
+    },
+    {
+      "id": 4,
+      "kind": "collectible",
+      "name": "Cricket's Head",
+      "dlc": "rebirth",
+      "quality": null,
+      "description": "Adds 0.5 damage and multiplies damage by 1.5.",
+      "unlockRequirement": null,
+      "effects": ["damage_up", "damage_multiplier"],
+      "statChanges": [
+        {"stat":"damage","operation":"add","value":0.5,"unit":"damage"},
+        {"stat":"damage","operation":"multiply","value":1.5,"unit":"multiplier"}
+      ],
+      "sources": [
+        {"name":"IsaacGuru Item Laboratory","url":"https://isaacguru.com/item/c4","scope":"Repentance+ item description and documented Abyss interaction"}
+      ],
+      "confidence": "source_confirmed",
+      "livePortVerified": false
+    }
+  ],
+  "synergies": [
+    {
+      "id": "sad-onion-abyss",
+      "participants": [
+        {"kind":"collectible","id":1,"name":"The Sad Onion"},
+        {"kind":"collectible","id":null,"name":"Abyss"}
+      ],
+      "description": "Abyss creates one locust with damage equal to 1.5 times Isaac's damage.",
+      "conditions": ["Abyss consumes The Sad Onion."],
+      "sources": [
+        {"name":"IsaacGuru Item Laboratory","url":"https://isaacguru.com/item/c1","scope":"Repentance+ special synergy: Abyss"}
+      ],
+      "confidence": "source_confirmed"
+    },
+    {
+      "id": "inner-eye-abyss",
+      "participants": [
+        {"kind":"collectible","id":2,"name":"The Inner Eye"},
+        {"kind":"collectible","id":null,"name":"Abyss"}
+      ],
+      "description": "Abyss creates three linked red locusts.",
+      "conditions": ["Abyss consumes The Inner Eye."],
+      "sources": [
+        {"name":"IsaacGuru Item Laboratory","url":"https://isaacguru.com/item/c2","scope":"Repentance+ special synergy: Abyss"}
+      ],
+      "confidence": "source_confirmed"
+    },
+    {
+      "id": "spoon-bender-abyss",
+      "participants": [
+        {"kind":"collectible","id":3,"name":"Spoon Bender"},
+        {"kind":"collectible","id":null,"name":"Abyss"}
+      ],
+      "description": "Abyss creates a purple locust that homes in on enemies.",
+      "conditions": ["Abyss consumes Spoon Bender."],
+      "sources": [
+        {"name":"IsaacGuru Item Laboratory","url":"https://isaacguru.com/item/c3","scope":"Repentance+ special synergy: Abyss"}
+      ],
+      "confidence": "source_confirmed"
+    },
+    {
+      "id": "crickets-head-abyss",
+      "participants": [
+        {"kind":"collectible","id":4,"name":"Cricket's Head"},
+        {"kind":"collectible","id":null,"name":"Abyss"}
+      ],
+      "description": "Abyss creates a locust that is 25% larger and deals twice the damage.",
+      "conditions": ["Abyss consumes Cricket's Head."],
+      "sources": [
+        {"name":"IsaacGuru Item Laboratory","url":"https://isaacguru.com/item/c4","scope":"Repentance+ special synergy: Abyss"}
+      ],
+      "confidence": "source_confirmed"
+    }
+  ]
+}
