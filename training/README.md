@@ -2,38 +2,48 @@
 
 ## Language split
 
-- **Python in Google Colab:** dataset indexing, validation, preprocessing, experiments and model training.
+- **Python in Google Colab:** source indexing, annotation validation, preprocessing, experiments and model training.
 - **Rust/browser runtime:** live game integration, observation/control loop and production inference when that remains the best deployment target.
 - The boundary is a versioned model artifact plus a documented observation/action contract. The runtime must not depend on Colab.
 
-## Data sources are separate
+## Training objective
 
-1. **Speedrun.com professional runs:** discover exact game/category entries, collect verified run metadata and public video references.
-2. **Video demonstrations:** turn reviewed segments into timestamped observations, action labels and outcomes. If exact keyboard input is not observable, label the action as inferred or unknown.
-3. **Wiki knowledge:** ingest structured game facts separately, with page/revision/source/license provenance. The agent retrieves facts; wiki prose is not movement supervision.
-4. **Agent runs:** keep self-play/own-run trajectories separate for later evaluation and reinforcement learning.
+Learn robust play, not speedrun optimization. The target agent must complete runs despite weak starts, poor item pools, limited health/resources and mistakes. Preserve both successful and failed attempts; failures and difficult segments help teach adaptation and risk management.
+
+## Data sources
+
+1. **Professional full-run VODs:** complete, uninterrupted gameplay from demonstrably skilled players. Prefer live-stream VODs and sustained-streak records. Do not use speedrun leaderboards as the main behavioral dataset.
+2. **User gameplay:** separate source pool for learning from the user's own decisions and play style.
+3. **Agent runs:** separate self-experience pool for evaluation and later reinforcement learning.
+4. **Wiki knowledge:** declarative facts (items, effects, unlocks, mechanics, enemies, rooms and synergies) stored separately from behavior demonstrations.
+
+A strong candidate source for finding skilled, no-reset gameplay is [Isaac Streaking](https://www.isaacstreaking.com/about). Its rules require live-streamed runs with VODs, Hard mode, and a continuing streak where deaths reset progress. This is a streaking competition, not a speedrun leaderboard. However, the site describes its game as Repentance; check the actual build on every VOD and do not mix Repentance and Repentance+ without an explicit compatibility decision.
 
 ## Current Colab notebook
 
-Open [isaac_colab.ipynb](./isaac_colab.ipynb) in Google Colab. It:
-- searches Speedrun.com for both **The Binding of Isaac: Repentance** and **The Binding of Isaac: Repentance Category Extension** and resolves exact game IDs;
-- lists categories in both game entries, finds the exact **DeadGod% Repentance+** category, and surfaces possible 34-character category candidates without guessing;
-- inspects category variables and retrieves verified leaderboard entries;
-- saves run manifests and creates a CSV queue for reviewing linked videos and annotating short segments;
-- defines a timestamped demonstration record and a quality gate for supervised samples.
+Open [isaac_colab.ipynb](./isaac_colab.ipynb) in Google Colab. It now:
+- creates a curated source registry for complete professional runs and live streak VODs;
+- records evidence of player skill, full-run status, live-stream status, reset policy, game version, character, difficulty, goal, outcome and media-use permission;
+- creates an annotation queue for timestamped observations and strategic decision points;
+- separates low-level action labels from strategic choices and visible reasoning;
+- keeps failures in the dataset rather than filtering only for wins;
+- validates provenance and annotation quality, and splits train/validation/test by complete run to prevent frame leakage;
+- keeps wiki facts separate from procedural gameplay examples.
 
-The notebook does **not** download or redistribute third-party videos, infer hidden keyboard inputs, or claim that leaderboard metadata is a labeled training set. It must be run in Colab to resolve current API IDs and save the manifests. Its Speedrun.com normalizer accepts embedded player collections returned either as a direct list or as an object containing `data`. The 34-character target remains unresolved until the returned category list confirms its exact name and rules.
+The notebook does not scrape or download third-party videos, infer hidden keyboard input as ground truth, or claim that a source is verified before a human review. The Isaac Streaking entry is only a discovery candidate until individual VODs and build compatibility are checked.
+
+## Demonstration schema
+
+- `schemas/demonstration-v2.schema.json`: professional full-run source metadata, timestamped observations, low-level actions, strategic decisions, outcomes and annotation provenance.
+- `schemas/demonstration-v1.schema.json`: retained legacy schema for earlier samples.
+- Wiki knowledge uses a separate `isaac-knowledge-v1` record, including source/revision and per-fact confidence.
 
 ## Dataset quality rules
 
-- Keep train/validation/test splits grouped by complete run or video, never random adjacent frames from the same run.
-- Preserve game version, DLC/build, character, category, platform, source URL and retrieval time.
+- Keep train/validation/test splits grouped by complete run or VOD, never random adjacent frames from the same run.
+- Preserve game version/build, character, difficulty, goal, source URL, run outcome and retrieval time.
+- Keep full-run and uninterrupted status explicit. Do not silently include resets as uninterrupted gameplay.
 - Track action label provenance and confidence. Do not silently convert inferred labels into ground truth.
-- Only verified annotations with usable action labels should enter supervised training.
-- Keep copyrighted game images/video and third-party recordings subject to their own terms; do not assume a wiki text license also covers media.
-- Do not commit raw video or large media to Git.
-
-## Schemas
-
-- `schemas/demonstration-v1.schema.json`: timestamped behavior sample contract.
-- Wiki knowledge uses a separate `isaac-knowledge-v1` record, including source/revision and per-fact confidence.
+- Only verified annotations from sources whose use is permitted should enter supervised training.
+- Keep failures and losses; label their outcomes accurately rather than discarding them.
+- Keep copyrighted game images/video and third-party recordings subject to their own terms. Do not commit raw video or large media to Git.
