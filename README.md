@@ -18,6 +18,35 @@ The order is deliberate: **build the playable agent first, train it afterwards**
 
 The current policy is an untrained baseline. It is **not yet a complete player**: the observation adapter does not yet provide all the fields the decision engine can accept, and the action adapter does not yet translate decisions into Firefox controls.
 
+### Browser integration smoke test
+
+On the live `tboi.online` page in Firefox, after the game has loaded, open the Developer Console and run:
+
+```js
+const { installBrowserRuntime } = await import("https://raw.githubusercontent.com/pitertapia884-commits/isaac-ia/main/web/browser_runtime.mjs");
+installBrowserRuntime();
+```
+
+Then inspect the read-only snapshot:
+
+```js
+window.isaacAI.read()
+```
+
+Only when an active run is visible and unpaused, test a short movement input:
+
+```js
+await window.isaacAI.tap("d", 120)
+```
+
+Stop and release any held inputs with:
+
+```js
+window.isaacAI.stop()
+```
+
+The runtime does not start automatically. It blocks input if the tab is hidden, the game is paused, the player is dead, or the port's native input API is unavailable. It releases held keys on blur or when the tab becomes hidden.
+
 ## Architecture and build order
 
 1. **Agent core (current priority):** mission representation, strategic planning, tactical decisions, action contracts, and outcome evaluation.
