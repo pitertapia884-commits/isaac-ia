@@ -33,6 +33,8 @@ export function createBrowserRuntime(win = window) {
       bombs: player?.bombs ?? null,
       activeItems: player?.actives ?? [],
       collectibleTotal: player?.collectibles ?? null,
+      entities: snapshot.entities ?? [],
+      entityReadStatus: snapshot.entityReadStatus ?? "unavailable",
       snapshot,
     };
   }
