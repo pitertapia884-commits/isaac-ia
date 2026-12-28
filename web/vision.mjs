@@ -234,14 +234,15 @@ export function analyzeImageData(imageData, {
     Math.round(g / 8) * 8,
     Math.round(b / 8) * 8,
   ]);
+  const playerCandidates = detectPlayerCandidates(imageData);
   return {
     version: VISION_VERSION,
     source: "browser-frame",
     dimensions: { width, height },
     grid: { columns: cols, rows: rowCount, rgb: colorGrid },
     candidates: regions,
-    playerCandidates: detectPlayerCandidates(imageData),
-    semanticStatus: "partial",
+    playerCandidates,
+    semanticStatus: playerCandidates.length ? "partial" : "unclassified",
     note: "Candidate regions include normalized geometry and color descriptors; semantic labels remain unknown until supported by labeled examples or a validated detector.",
   };
 }
