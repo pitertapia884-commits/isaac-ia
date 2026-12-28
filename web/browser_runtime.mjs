@@ -42,45 +42,86 @@ export function createBrowserRuntime(win = window) {
       .sort((a, b) => (b.width * b.height) - (a.width * a.height))[0] ?? null;
   }
 
-  // Captures the largest rendered canvas. The PNG can later be sent to a
-  // vision worker; this function does not pretend to classify game objects.
-  function captureFrame() {
+  // Read the composited canvas output through captureStream. Direct toDataURL()
+  // can be black for WebGL canvases whose drawing buffer is not preserved.
+  async function captureFrame() {
     if (destroyed) throw new Error("ISAAC AI browser runtime is stopped");
-    const canvas = findGameCanvas();
-    if (!canvas) return { ok: false, reason: "game canvas unavailable" };
+    const source = findGameCanvas();
+    if (!source) return { ok: false, reason: "game canvas unavailable" };
+    if (typeof source.captureStream !== "function") {
+      return { ok: false, reason: "canvas.captureStream is unavailable in this browser" };
+    }
+
+    let stream;
+    let video;
     try {
-      const rect = canvas.getBoundingClientRect?.();
-      const dataUrl = canvas.toDataURL("image/png");
-      if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/png")) {
-        return { ok: false, reason: "canvas did not return a PNG image" };
+      stream = source.captureStream(30);
+      video = win.document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
+      if (video.readyState < 2) {
+        await Promise.race([
+          new Promise((resolve) => video.addEventListener("loadeddata", resolve, { once: true })),
+          new Promise((_, reject) => win.setTimeout(
+            () => reject(new Error("timed out waiting for a captured video frame")), 2000,
+          )),
+        ]);
       }
+      await new Promise((resolve) => {
+        if (typeof win.requestAnimationFrame === "function") {
+          win.requestAnimationFrame(() => win.requestAnimationFrame(resolve));
+        } else {
+          win.setTimeout(resolve, 100);
+        }
+      });
+
+      const output = win.document.createElement("canvas");
+      output.width = source.width;
+      output.height = source.height;
+      const context = output.getContext("2d", { willReadFrequently: true });
+      if (!context) return { ok: false, reason: "2D canvas context unavailable for frame conversion" };
+      context.drawImage(video, 0, 0, output.width, output.height);
+      const pixels = context.getImageData(0, 0, output.width, output.height).data;
+      let visiblePixelFound = false;
+      for (let i = 0; i < pixels.length; i += 64) {
+        if (pixels[i] > 8 || pixels[i + 1] > 8 || pixels[i + 2] > 8) {
+          visiblePixelFound = true;
+          break;
+        }
+      }
+      if (!visiblePixelFound) {
+        return { ok: false, reason: "captured frame is black; no visible game pixels detected" };
+      }
+
+      const rect = source.getBoundingClientRect?.();
       const state = read();
       return {
         ok: true,
         frame: state.ok ? state.frame : null,
-        width: canvas.width,
-        height: canvas.height,
-        display: rect ? {
-          x: rect.x,
-          y: rect.y,
-          width: rect.width,
-          height: rect.height,
-        } : null,
-        dataUrl,
+        width: output.width,
+        height: output.height,
+        display: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+        dataUrl: output.toDataURL("image/png"),
+        captureMethod: "canvas-capture-stream",
       };
     } catch (error) {
       return {
         ok: false,
-        reason: error?.name === "SecurityError"
-          ? "canvas is not origin-clean; browser blocked pixel capture"
-          : "canvas capture failed: " + String(error?.message ?? error),
+        reason: "stream capture failed: " + String(error?.message ?? error),
       };
+    } finally {
+      if (video) {
+        video.pause?.();
+        video.srcObject = null;
+      }
+      for (const track of stream?.getTracks?.() ?? []) track.stop();
     }
   }
 
-
-  function downloadFrame() {
-    const frame = captureFrame();
+  async function downloadFrame() {
+    const frame = await captureFrame();
     if (!frame.ok) return frame;
     if (typeof win.document?.createElement !== "function") {
       return { ok: false, reason: "download link API unavailable" };
@@ -95,6 +136,7 @@ export function createBrowserRuntime(win = window) {
       width: frame.width,
       height: frame.height,
       downloaded: true,
+      captureMethod: frame.captureMethod,
     };
   }
 
