@@ -68,8 +68,8 @@ pub struct SynergyParticipant {
 impl KnowledgeBase {
     /// Parse a knowledge file and reject structurally incomplete or ambiguous data.
     pub fn from_json(json: &str) -> Result<Self, String> {
-        let database: Self = serde_json::from_str(json)
-            .map_err(|error| format!("invalid knowledge JSON: {error}"))?;
+        let database: Self =
+            serde_json::from_str(json).map_err(|error| format!("invalid knowledge JSON: {error}"))?;
         database.validate()?;
         Ok(database)
     }
@@ -97,7 +97,10 @@ impl KnowledgeBase {
                 ));
             }
             if item.quality.is_some_and(|quality| quality > 4) {
-                return Err(format!("{} has an invalid quality (expected 0..=4)", item.name));
+                return Err(format!(
+                    "{} has an invalid quality (expected 0..=4)",
+                    item.name
+                ));
             }
             if item
                 .stat_changes
@@ -128,7 +131,10 @@ impl KnowledgeBase {
                     .id
                     .is_some_and(|id| !item_keys.contains(&(participant.kind.as_str(), id)))
                 {
-                    return Err(format!("{} references an unknown participant ID", synergy.id));
+                    return Err(format!(
+                        "{} references an unknown participant ID",
+                        synergy.id
+                    ));
                 }
             }
             validate_sources(&synergy.sources, &synergy.id)?;
@@ -180,7 +186,9 @@ fn validate_sources(sources: &[SourceReference], record_name: &str) -> Result<()
             .iter()
             .any(|source| source.name.trim().is_empty() || !source.url.starts_with("https://"))
     {
-        return Err(format!("{record_name} needs at least one named HTTPS source"));
+        return Err(format!(
+            "{record_name} needs at least one named HTTPS source"
+        ));
     }
     Ok(())
 }
