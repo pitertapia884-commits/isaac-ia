@@ -304,7 +304,11 @@ impl Agent {
                     StrategicGoal::ReachMissionTarget,
                     Action::EnterDoor(door.position),
                     "Elegir una salida abierta que avance hacia el objetivo de la misión.",
-                    if door.leads_toward_goal == Some(true) { 0.6 } else { 0.4 },
+                    if door.leads_toward_goal == Some(true) {
+                        0.6
+                    } else {
+                        0.4
+                    },
                 );
             }
         }
