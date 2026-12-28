@@ -1,5 +1,5 @@
 export function detectPlayerCandidates(imageData, {
-  minComponentPixels = 100,
+  minComponentPixels = 300,
   maxCandidates = 8,
 } = {}) {
   const width = Number(imageData?.width);
@@ -64,10 +64,10 @@ export function detectPlayerCandidates(imageData, {
     const centerX = (minX + maxX + 1) / (2 * width);
     const centerY = (minY + maxY + 1) / (2 * height);
     const aspectRatio = boxWidth / boxHeight;
-    if (sourcePixels < minComponentPixels || boxWidth < 14 || boxHeight < 14 ||
-        boxWidth > width * 0.18 || boxHeight > height * 0.22 ||
+    if (sourcePixels < minComponentPixels || boxWidth < 28 || boxHeight < 28 ||
+        boxWidth > width * 0.12 || boxHeight > height * 0.16 ||
         aspectRatio < 0.45 || aspectRatio > 1.5 ||
-        centerX < 0.15 || centerX > 0.85 || centerY < 0.15 || centerY > 0.92) continue;
+        centerX < 0.15 || centerX > 0.85 || centerY < 0.18 || centerY > 0.82) continue;
 
     candidates.push({
       label: "player_candidate",
