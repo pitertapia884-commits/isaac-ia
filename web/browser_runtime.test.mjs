@@ -113,3 +113,30 @@ test("browser runtime reports a blocked canvas capture without crashing", () => 
   });
   runtime.stop();
 });
+
+test("browser runtime can download a captured PNG frame", () => {
+  const { win } = makeWindow();
+  let clicked = false;
+  let downloaded = "";
+  win.document.querySelectorAll = () => [{
+    width: 640,
+    height: 360,
+    toDataURL() { return "data:image/png;base64,ZmFrZQ=="; },
+  }];
+  win.document.createElement = (tag) => {
+    assert.equal(tag, "a");
+    return {
+      href: "",
+      set download(value) { downloaded = value; },
+      click() { clicked = true; },
+    };
+  };
+  const runtime = createBrowserRuntime(win);
+  const result = runtime.downloadFrame();
+  assert.deepEqual(result, {
+    ok: true, frame: 321, width: 640, height: 360, downloaded: true,
+  });
+  assert.equal(clicked, true);
+  assert.equal(downloaded, "isaac-frame-321.png");
+  runtime.stop();
+});
