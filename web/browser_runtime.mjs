@@ -2,6 +2,7 @@
 // the port's own native keyboard injection path. It does not start playing
 // automatically; the agent loop will be enabled after perception is validated.
 import { readRunSnapshot } from "./telemetry.js";
+import { analyzeImageData } from "./vision.mjs";
 
 const INPUT_SOURCE = "isaac-ai";
 const ALLOWED_KEYS = new Set([
@@ -120,6 +121,41 @@ export function createBrowserRuntime(win = window) {
     }
   }
 
+  async function observeVisual(options = {}) {
+    const frame = await captureFrame();
+    if (!frame.ok) return frame;
+    let image;
+    try {
+      image = win.document.createElement("img");
+      image.src = frame.dataUrl;
+      if (typeof image.decode === "function") await image.decode();
+      else await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("captured image could not be decoded"));
+      });
+      const canvas = win.document.createElement("canvas");
+      canvas.width = frame.width;
+      canvas.height = frame.height;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) return { ok: false, reason: "2D context unavailable for visual analysis" };
+      context.drawImage(image, 0, 0, frame.width, frame.height);
+      const imageData = context.getImageData(0, 0, frame.width, frame.height);
+      return {
+        ok: true,
+        frame: frame.frame,
+        width: frame.width,
+        height: frame.height,
+        captureMethod: frame.captureMethod,
+        perception: analyzeImageData(imageData, options),
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        reason: "visual analysis failed: " + String(error?.message ?? error),
+      };
+    }
+  }
+
   async function downloadFrame() {
     const frame = await captureFrame();
     if (!frame.ok) return frame;
@@ -203,6 +239,7 @@ export function createBrowserRuntime(win = window) {
   return {
     read,
     captureFrame,
+    observeVisual,
     downloadFrame,
     press,
     release,
