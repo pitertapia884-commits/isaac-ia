@@ -13,6 +13,7 @@ function image(width, height, color = [80, 80, 80]) {
 test("visual extractor returns a normalized color grid", () => {
   const result = analyzeImageData(image(64, 36));
   assert.equal(result.version, VISION_VERSION);
+  assert.equal(result.version, 2);
   assert.deepEqual(result.dimensions, { width: 64, height: 36 });
   assert.equal(result.grid.columns, 32);
   assert.equal(result.grid.rows, 18);
@@ -21,7 +22,7 @@ test("visual extractor returns a normalized color grid", () => {
   assert.deepEqual(result.candidates, []);
 });
 
-test("visual extractor finds contrast regions without inventing labels", () => {
+test("visual extractor finds candidate geometry and color descriptors", () => {
   const frame = image(96, 72, [70, 70, 70]);
   for (let y = 24; y < 48; y += 1) {
     for (let x = 36; x < 60; x += 1) {
@@ -34,9 +35,23 @@ test("visual extractor finds contrast regions without inventing labels", () => {
   assert.ok(result.candidates.length > 0);
   assert.ok(result.candidates.every((candidate) => candidate.label === "unknown"));
   assert.ok(result.candidates.every((candidate) => candidate.confidence === null));
-  assert.ok(result.candidates.some((candidate) =>
-    candidate.center.x > 0.3 && candidate.center.x < 0.7 &&
-    candidate.center.y > 0.2 && candidate.center.y < 0.8));
+  const candidate = result.candidates.find((item) =>
+    item.center.x > 0.3 && item.center.x < 0.7 &&
+    item.center.y > 0.2 && item.center.y < 0.8);
+  assert.ok(candidate);
+  assert.ok(candidate.geometry.area > 0);
+  assert.ok(candidate.geometry.aspectRatio > 0);
+  assert.ok(candidate.geometry.fillRatio > 0 && candidate.geometry.fillRatio <= 1);
+  assert.deepEqual(candidate.geometry.boxCells, {
+    width: candidate.bounds.width * 24,
+    height: candidate.bounds.height * 18,
+  });
+  assert.equal(candidate.meanColor.r, 220);
+  assert.equal(candidate.meanColor.g, 30);
+  assert.equal(candidate.meanColor.b, 40);
+  assert.equal(candidate.meanLuminance > 0, true);
+  assert.ok(candidate.colorVariance);
+  assert.equal(typeof candidate.meanContrast, "number");
 });
 
 test("visual extractor rejects invalid image data", () => {
