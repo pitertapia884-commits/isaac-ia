@@ -68,8 +68,8 @@ pub struct SynergyParticipant {
 impl KnowledgeBase {
     /// Parse a knowledge file and reject structurally incomplete or ambiguous data.
     pub fn from_json(json: &str) -> Result<Self, String> {
-        let database: Self =
-            serde_json::from_str(json).map_err(|error| format!("invalid knowledge JSON: {error}"))?;
+        let database: Self = serde_json::from_str(json)
+            .map_err(|error| format!("invalid knowledge JSON: {error}"))?;
         database.validate()?;
         Ok(database)
     }
@@ -91,14 +91,19 @@ impl KnowledgeBase {
                 return Err(format!("duplicate item key: {}:{}", item.kind, item.id));
             }
             if item.description.trim().is_empty() || item.effects.is_empty() {
-                return Err(format!("{} must include a description and at least one effect tag", item.name));
+                return Err(format!(
+                    "{} must include a description and at least one effect tag",
+                    item.name
+                ));
             }
             if item.quality.is_some_and(|quality| quality > 4) {
                 return Err(format!("{} has an invalid quality (expected 0..=4)", item.name));
             }
-            if item.stat_changes.iter().any(|change| {
-                change.stat.trim().is_empty() || !change.value.is_finite()
-            }) {
+            if item
+                .stat_changes
+                .iter()
+                .any(|change| change.stat.trim().is_empty() || !change.value.is_finite())
+            {
                 return Err(format!("{} contains an invalid stat change", item.name));
             }
             validate_sources(&item.sources, &item.name)?;
@@ -110,7 +115,10 @@ impl KnowledgeBase {
                 return Err(format!("missing or duplicate synergy ID: {}", synergy.id));
             }
             if synergy.participants.len() < 2 || synergy.description.trim().is_empty() {
-                return Err(format!("{} needs at least two participants and a description", synergy.id));
+                return Err(format!(
+                    "{} needs at least two participants and a description",
+                    synergy.id
+                ));
             }
             for participant in &synergy.participants {
                 if participant.kind.trim().is_empty() || participant.name.trim().is_empty() {
