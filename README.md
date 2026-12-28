@@ -13,10 +13,10 @@ The order is deliberate: **build the playable agent first, train it afterwards**
 - Initial tactical priorities: survive identified projectile danger, attack detected enemies, collect useful reachable pickups after a room is clear, and choose an open route.
 - Outcome tracking that associates the previous decision with the next observed result, including health loss and run completion.
 - Versioned item and synergy knowledge loaded and validated at application startup.
-- Browser telemetry reader and Rust telemetry contract remain separate from the decision engine.
+- Browser telemetry reader now exposes live entity type/variant/subtype and screen positions from the port's recovered render layout; the Rust telemetry contract and bridge map players, NPC enemies, projectiles, and pickups into normalized observations.
 - Browser runtime adapter exposes verified read-only snapshots, the port's native keyboard injection API, and asynchronous PNG capture through the canvas video stream to avoid black WebGL drawing-buffer exports; input is opt-in, time-bounded, and released on blur/tab hiding.
 
-The current policy is an untrained baseline. It is **not yet a complete player**: the observation adapter does not yet provide all the fields the decision engine can accept, and the action adapter does not yet translate decisions into Firefox controls.
+The integrated browser controller is an untrained tactical baseline. It reads live entities, tracks the player, prioritizes projectile evasion, attacks the nearest NPC, approaches pickups after a room is clear, probes cardinal exits, uses a charged active item during combat, and records damage/outcomes to adjust movement preferences. It can now issue bounded Firefox inputs through the port's native input API. It is not yet a proven full-run player: exit probing, room transitions, menu handling, health interpretation, item valuation, and route-specific mission planning still require validation.
 
 ### Browser integration smoke test
 
@@ -75,14 +75,43 @@ window.isaacAI.stop()
 
 The runtime does not start automatically. It blocks input if the tab is hidden, the game is paused, the player is dead, or the port's native input API is unavailable. It releases held keys on blur or when the tab becomes hidden.
 
+
+### Start the integrated agent
+
+After the game is already in a live, unpaused run, create an agent and give it a high-level mission:
+
+```js
+const agent = window.isaacAI.createAgent({ intervalMs: 420 });
+agent.start({ character: "???", goal: "mega_satan" });
+```
+
+Inspect its current decision and learned experience counters:
+
+```js
+agent.status()
+agent.history()
+```
+
+Stop the agent and release all held keys:
+
+```js
+agent.stop()
+```
+
+The agent does not start itself when the runtime is installed. It requires an explicit `start()` call. It stops on player death, blocks inputs while the tab is hidden or the game is paused, and releases keys after each bounded action. `window.isaacAI.stop()` also stops all agents created by that runtime.
+
+The live entity reader uses the port's recovered render layout: Game+0x125c entity array, Game+0x1264 entity count, camera base at +0x1204/+0x1208, and Entity+0x28/+0x2c/+0x30/+0x33c for type, variant, subtype, and world position. Entity count is bounded before reading. Screen coordinates are world coordinates minus the camera base. The reader reports its status and preserves unknown values rather than guessing.
+
+The tactical baseline recognizes entity types 1 (player), 5 (pickup), 9 (projectile), and 10 (NPC) for its current policy. It evades nearby projectiles, attacks the nearest NPC while strafing, collects nearby pickups after no NPC enemies remain, and probes room exits in cardinal order when the room appears clear. It tracks damage cooldown changes and stores bounded experience records and directional penalties in browser local storage. This is a first policy, not reinforcement learning and not a claim that the selected route can already be completed.
+
 ## Architecture and build order
 
-1. **Agent core (current priority):** mission representation, strategic planning, tactical decisions, action contracts, and outcome evaluation.
-2. **Perception adapter:** turn real game observations into a normalized state for the agent. Keep uncertain or missing values explicit.
-3. **Action adapter:** translate agent actions into controlled game inputs, with safety checks and a stop mechanism.
-4. **Closed-loop runtime:** repeatedly observe, decide, act, and verify the result in the real game.
-5. **Knowledge integration:** use item, character, enemy, boss, room, and synergy knowledge when evaluating choices. The current six-item dataset is only a pipeline sample.
-6. **Training:** only after the agent exists and produces reliable experience records, learn from human demonstrations and its own runs; later evaluate reinforcement learning in a repeatable environment.
+1. **Live perception:** read verified entity telemetry and rendered frames; add health, room, grid, and door state only from confirmed fields.
+2. **Tactical policy:** choose evasion, attack, collection, active-item use, and room-exit probes from the current observation.
+3. **Closed-loop runtime:** repeatedly observe, decide, act, and evaluate; stop safely on pause, tab hiding, death, or errors.
+4. **Strategic planner:** interpret route missions, track floor progression, unlock conditions, and boss-route requirements.
+5. **Knowledge integration:** expand the current six-item sample into the full Repentance+ item, character, enemy, boss, room, and synergy knowledge base.
+6. **Training:** learn from human demonstrations and autonomous run outcomes; evaluate reinforcement learning only after the loop and reset process are reliable.
 
 ## Development workflow
 
@@ -105,7 +134,8 @@ Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). The
 
 ## Boundaries and known gaps
 
-- The decision engine currently accepts normalized observations. The browser adapter can capture the rendered game canvas and propose player candidates, but robust player recognition, enemies/projectiles/doors/pickups detection, and conversion into normalized observations are not implemented yet.
-- Decisions are structured proposals, not live key presses. Real input stays disabled until the adapter is tested independently.
-- The first policy is intentionally simple and deterministic. It is a functional baseline to extend, not a claim of skilled gameplay.
-- No neural model has been trained. Training begins only after the agent can complete a reliable observe-decide-act-evaluate loop and collect meaningful experience.
+- Player position and common combat entities now come from the port's recovered entity list, with the visual player candidate retained as a fallback. Door entities are not yet exposed; the controller probes exits instead of claiming to know which doors are open.
+- Health units, room map, boss-route requirements, enemy health/behavior, and exact pickup values remain unknown. Damage cooldown is only a damage signal, not a health measurement.
+- The browser controller can act, but has not yet been validated across a complete run or all room types. Mission goals are stored but route-specific strategic planning is incomplete.
+- The policy is deterministic and untrained. Experience memory currently adjusts directional preferences after observed damage; this is not a neural model or reinforcement learning.
+- The item dataset remains six pilot records, not the complete Repentance+ encyclopedia. Human/pro gameplay demonstrations and a training pipeline remain future work.
