@@ -266,3 +266,14 @@ A full recording ending in a loss is still a complete uninterrupted **failed run
 ### Colab entity-name merge correction — 2026-12-28
 
 A subsequent Colab execution exposed a pandas `KeyError: 'entity_name'` after the Codex candidate frame (which already has an empty `entity_name` field) was merged with the wiki identity index (also containing `entity_name`). Pandas suffixed the colliding fields, so the canonical name column no longer existed. The notebook now renames the wiki field to `resolved_entity_name` before merging and then assigns it to `entity_name`. The source metadata identifies the canonical `Items` page. This fixes the column contract; it does not imply that all names/effects are verified for the target build.
+
+
+## Independent manual cross-check for historical item markers — 2026-12-28
+
+IsaacGuru's [About page](https://isaacguru.com/about) states that the current Item Laboratory is based on game version 1.9.7.22, reads core item fields from game XML, and uses manually tested detailed descriptions. This makes it a useful independent manual reference against the Codex summaries, which are wiki-derived and tied to a historical wiki revision. It is not treated as an automatic authority: manual descriptions can still contain mistakes, and disagreements require review.
+
+- Reference: https://isaacguru.com/
+- Method and accuracy claims: https://isaacguru.com/about
+- Changelog: https://isaacguru.com/changelog
+- Reuse boundary: no bulk-reuse permission was confirmed. Use manual lookup only; do not scrape or bulk-copy the site.
+- The new Colab cell 34 builds a 71-object / 149-event review packet with blank evidence fields and pending verdicts. It does not fetch IsaacGuru content. Reviewers must record the observed target-build effect, a short evidence excerpt, and the exact page URL. Any unresolved disagreement stays ambiguous.
