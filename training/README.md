@@ -22,7 +22,7 @@ A strong candidate source for finding skilled, no-reset gameplay is [Isaac Strea
 ## Current Colab notebook
 
 Open [isaac_colab.ipynb](./isaac_colab.ipynb) in Google Colab. It now:
-- creates a curated source registry for complete professional runs and live streak VODs;
+- creates a curated source registry with 40 Isaac Streaking player leads, full VOD candidates, fresh-save unlock episodes and a separate hitless-specialist subset;
 - records evidence of player skill, full-run status, live-stream status, reset policy, game version, character, difficulty, goal, outcome and media-use permission;
 - creates an annotation queue for timestamped observations and strategic decision points;
 - separates low-level action labels from strategic choices and visible reasoning;
@@ -30,7 +30,7 @@ Open [isaac_colab.ipynb](./isaac_colab.ipynb) in Google Colab. It now:
 - validates provenance and annotation quality, and splits train/validation/test by complete run to prevent frame leakage;
 - keeps wiki facts separate from procedural gameplay examples.
 
-The notebook does not scrape or download third-party videos, infer hidden keyboard input as ground truth, or claim that a source is verified before a human review. The Isaac Streaking entry is only a discovery candidate until individual VODs and build compatibility are checked. Its Eden–Chest leaderboard currently provides a starting roster of high-streak players (including chewy4u, iLFantasmaDelleNevi, Coma_Toes, LaMeche00, Andvil82, thereisnofuture and CrafterLynx); leaderboard streak counts are stored with a discovery date as evidence for finding skilled players, not as behavioral training data. The roster is provisional and each VOD still needs review for continuity, game build, outcome and permitted use.\n\nThe notebook also has a bounded MediaWiki API ingestion path for wiki.gg: it tests API access and declared rights, then exports article wikitext with page/revision/timestamp provenance in small batches. Start with the default 100-page limit and increase gradually only after checking API behavior and site terms. It does not fetch images or other media. IsaacGuru's Repentance+ Item Laboratory is included as a cross-check for manually tested item effects, pools, tags, unlocks and special synergies; the site reports build 1.9.7.22 at discovery. Version-specific facts must remain separated.
+The notebook does not scrape or download third-party videos, infer hidden keyboard input as ground truth, or claim that a source is verified before a human review. The Isaac Streaking entry is only a discovery candidate until individual VODs and build compatibility are checked. Its Eden–Chest leaderboard currently provides a starting roster of high-streak players (including chewy4u, iLFantasmaDelleNevi, Coma_Toes, LaMeche00, Andvil82, thereisnofuture and CrafterLynx); leaderboard streak counts are stored with a discovery date as evidence for finding skilled players, not as behavioral training data. The roster is provisional and each VOD still needs review for continuity, game build, outcome and permitted use.\n\nThe 28-cell notebook also has a bounded category-first MediaWiki API ingestion path for wiki.gg: it tests API access and declared rights, then exports article wikitext with page/revision/timestamp provenance in small batches. Start with the default 100-page limit and increase gradually only after checking API behavior and site terms. It does not fetch images or other media. IsaacGuru's Repentance+ Item Laboratory is included as a cross-check for manually tested item effects, pools, tags, unlocks and special synergies; the site reports build 1.9.7.22 at discovery. Version-specific facts must remain separated.
 
 ## Expanded source research — 2026-12-28
 
@@ -55,6 +55,13 @@ See [source-research-2026-12-28.md](./source-research-2026-12-28.md) for the rev
 ### Wiki coverage
 
 The notebook now crawls high-value wiki categories recursively instead of taking the first 100 alphabetic articles. It begins with collectibles, trinkets, characters, challenges, bosses, rooms, mechanics, transformations, monsters, item pools, pickups, stages, objects and modes, plus core reference pages. Current caps are 3,000 articles / 150 categories with a one-second request delay. The crawl records revision metadata and declared rights; it does not fetch game assets or video.
+
+## Additional structured knowledge and unlock sources
+
+- **Isaac Codex Open Content:** [source/credits](https://isaaccodex.com/open-content) publishes a JSON starter export with 719 collectible summaries and 188 trinket summaries. Each record carries a wiki source revision, attribution and CC BY-SA 4.0 metadata. The Colab notebook now downloads it, validates IDs/licenses, preserves the raw snapshot and writes attributed JSONL candidates. The records are ID + summary, not full mechanics, names or strategic preferences; source revision `oldid=268993` is not a current Repentance+ build guarantee. Historical Added/Removed-in-DLC markers remain attached for later version filtering.
+- **IsaacGuru Challenges:** the Repentance+ selector exposes 45 challenge records with character, starting items, special rules, ending goal, unlock condition and reward, and reports game build 1.9.7.22. This is a high-quality manual cross-check for unlock logic. Its bulk-reuse permission is unconfirmed, so the notebook records it as a reference-only source; the open wiki remains the bulk-ingestion source.
+- **CrafterLynx fresh-save progression:** the registry includes new-file episodes for first Hush with Blue Baby, a second save-file run, unlocking Greedier Mode and unlocking The Forgotten. The series description says it progresses from a fresh save toward Dead God. These are older Repentance (2021) videos, not Repentance+ data, and continuity/restarts still need review.
+- **Team Hitless specialist subset:** added candidate VODs for Tainted Lost no-hit/no-damage, a fresh-file Isaac-to-Lamb run and Challenge 37. These are not the core policy dataset: the challenge rules permit restarts, entries are selected for exceptional hitless success, and exact builds/permissions require review. Use only as a specialist combat-positioning subset if an uninterrupted VOD is confirmed.
 
 ## Demonstration schema
 
