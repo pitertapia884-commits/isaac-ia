@@ -90,7 +90,7 @@ export function detectPlayerCandidates(imageData, {
 // Lightweight, dependency-free visual feature extraction for Isaac frames.
 // Candidate regions carry geometry and color descriptors for later labeling and
 // classifier training. This module deliberately does not guess semantic classes.
-export const VISION_VERSION = 2;
+export const VISION_VERSION = 3;
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
