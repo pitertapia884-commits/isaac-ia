@@ -23,7 +23,7 @@ The current policy is an untrained baseline. It is **not yet a complete player**
 On the live `tboi.online` page in Firefox, after the game has loaded, open the Developer Console and run:
 
 ```js
-const { installBrowserRuntime } = await import("https://raw.githubusercontent.com/pitertapia884-commits/isaac-ia/main/web/browser_runtime.mjs");
+const { installBrowserRuntime } = await import("https://cdn.jsdelivr.net/gh/pitertapia884-commits/isaac-ia@main/web/browser_runtime.mjs");
 installBrowserRuntime();
 ```
 
