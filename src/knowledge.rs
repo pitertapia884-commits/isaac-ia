@@ -68,8 +68,8 @@ pub struct SynergyParticipant {
 impl KnowledgeBase {
     /// Parse a knowledge file and reject structurally incomplete or ambiguous data.
     pub fn from_json(json: &str) -> Result<Self, String> {
-        let database: Self =
-            serde_json::from_str(json).map_err(|error| format!("invalid knowledge JSON: {error}"))?;
+        let database: Self = serde_json::from_str(json)
+            .map_err(|error| format!("invalid knowledge JSON: {error}"))?;
         database.validate()?;
         Ok(database)
     }
