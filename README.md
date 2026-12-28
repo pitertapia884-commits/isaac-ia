@@ -14,6 +14,7 @@ The order is deliberate: **build the playable agent first, train it afterwards**
 - Outcome tracking that associates the previous decision with the next observed result, including health loss and run completion.
 - Versioned item and synergy knowledge loaded and validated at application startup.
 - Browser telemetry reader and Rust telemetry contract remain separate from the decision engine.
+- Browser runtime adapter exposes verified read-only snapshots and the port's native keyboard injection API; input is opt-in, time-bounded, and released on blur/tab hiding.
 
 The current policy is an untrained baseline. It is **not yet a complete player**: the observation adapter does not yet provide all the fields the decision engine can accept, and the action adapter does not yet translate decisions into Firefox controls.
 
