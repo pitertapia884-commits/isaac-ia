@@ -84,6 +84,8 @@ export function createBrowserRuntime(win = window) {
   function stop() {
     if (destroyed) return;
     releaseAll();
+    win.removeEventListener?.("blur", onBlur);
+    win.document?.removeEventListener?.("visibilitychange", onVisibility);
     destroyed = true;
   }
 
