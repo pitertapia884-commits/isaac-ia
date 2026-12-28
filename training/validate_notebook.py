@@ -105,6 +105,9 @@ def main() -> None:
     assert r"re.sub(r'\\s+'" not in id_join_code
     assert "extract_entity_index('Trinkets', 'trinket', '5.350')" in id_join_code
     assert "validate='many_to_one'" in id_join_code
+    assert ".rename(columns={'entity_name': 'resolved_entity_name'})" in id_join_code
+    assert "named_codex['entity_name'] = named_codex['resolved_entity_name']" in id_join_code
+    assert "'page_title': 'Items'" in id_join_code
     assert "target_build_verified'] = False" in id_join_code
     assert "conflicting_names" in id_join_code
 
