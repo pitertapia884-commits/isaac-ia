@@ -22,6 +22,14 @@ fn item_search_is_case_insensitive() {
 }
 
 #[test]
+fn effect_and_synergy_queries_return_documented_matches() {
+    let database = KnowledgeBase::from_json(STARTER_DATA).unwrap();
+
+    assert_eq!(database.items_with_effect("homing_tears")[0].id, 3);
+    assert_eq!(database.synergies_for_item(3)[0].id, "spoon-bender-abyss");
+}
+
+#[test]
 fn duplicate_item_ids_of_the_same_kind_are_rejected() {
     let json = r#"{
         "schemaVersion": 1,
