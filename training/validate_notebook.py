@@ -49,7 +49,7 @@ def main() -> None:
         parsed_code_cells += 1
 
     assert parsed_code_cells >= 13, "Unexpectedly few executable cells"
-    assert len(cells) >= 30, "Expected expanded source, wiki, open-data and ID-join cells"
+    assert len(cells) >= 31, "Expected source, wiki, open-data, ID-join and export-audit cells"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
@@ -115,6 +115,21 @@ def main() -> None:
     assert "Recalculate conflicts AFTER removing historical identities" in id_join_code
     assert "collectible / 474" not in id_join_code
 
+    audit_code = source_text(cells[30])
+    for required in (
+        "isaac_codex_named_candidates.jsonl",
+        "duplicate_identity_keys",
+        "missing_names",
+        "missing_summaries",
+        "missing_provenance",
+        "wrong_license_metadata",
+        "target_build_verified",
+        "isaac_codex_named_candidates_audit.json",
+        "structurally_clean",
+        "Do not certify gameplay effects",
+    ):
+        assert required in audit_code, f"Missing export-audit check: {required}"
+
     source_code = source_text(cells[4])
     assert "'segment_start_seconds', 'segment_end_seconds'" in source_code
     assert "cobalt-vod-2026-12-01-deathless" in source_code
@@ -125,7 +140,7 @@ def main() -> None:
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
         "40 player leads; 28 video/playlist candidates; category-first wiki crawl; "
-        "licensed Isaac Codex JSON ingestion; ID/name cross-check."
+        "licensed Isaac Codex JSON ingestion; ID/name cross-check; structural export audit."
 
     )
 
