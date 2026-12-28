@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "sample": {
+    "frame": 204,
+    "capturedAt": "2026-12-28T17:20:59.365Z",
+    "imageSha256": "1b71629361b190fb6079a318bed65a76af1ff6c856f70c8eeca31d0293cbcdf5",
+    "width": 960,
+    "height": 540,
+    "extractorVersion": 2
+  },
+  "annotationMethod": "manual visual inspection of the supplied frame; boxes are approximate tight bounds",
+  "annotations": [
+    {
+      "label": "player",
+      "bbox": {
+        "x": 455,
+        "y": 209,
+        "width": 50,
+        "height": 60
+      },
+      "normalized": {
+        "x": 0.473958,
+        "y": 0.387037,
+        "width": 0.052083,
+        "height": 0.111111
+      },
+      "verifiedBy": "human_visual_inspection"
+    },
+    {
+      "label": "door",
+      "bbox": {
+        "x": 430,
+        "y": 26,
+        "width": 100,
+        "height": 68
+      },
+      "normalized": {
+        "x": 0.447917,
+        "y": 0.048148,
+        "width": 0.104167,
+        "height": 0.125926
+      },
+      "verifiedBy": "human_visual_inspection"
+    }
+  ],
+  "status": "labeled_partial",
+  "limitations": [
+    "Only one tutorial-room frame is annotated.",
+    "No enemy, projectile, pickup, or obstacle examples are present.",
+    "These labels are not sufficient to train a general-purpose detector."
+  ]
+}
