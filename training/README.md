@@ -128,3 +128,14 @@ Version labels without an explicit second action are not split. In particular, `
 ### Notebook cell version labels
 
 Every notebook cell modified or created from this convention onward must carry a visible version label at the top of its source, such as `# CELL VERSION: v1`, `v2`, `v3`, and so on. Increment the version only when that specific cell changes; do not reset it because another cell was edited. Where practical, print the same label in the cell output (for example, `Cell 33 version: v3`) so the executed output can be matched to the source. When editing a cell, preserve its previous version history in Git commits and increment its label before asking the user to run it. This is a per-cell version, independent of the notebook-wide version or parser schema version.
+
+
+## Independent historical fact-check packet — 2026-12-28
+
+The 34-cell notebook adds a manual cross-check packet for the 71 Codex records carrying historical version markers and their 149 parsed history events. Cell 34 creates:
+
+- `isaac_codex_historical_independent_review_queue.csv`: one row per affected collectible/trinket, with the Codex summary, original marker history, and a manual lookup prompt for IsaacGuru.
+- `isaac_codex_historical_independent_event_queue.csv`: one row per parsed Added/Removed event, preserving the original label and source line.
+- `isaac_codex_historical_independent_review_manifest.json`: target build, source-method caveats, required evidence fields, and review rules.
+
+IsaacGuru's [About page](https://isaacguru.com/about) says its current reference is based on game XML for core fields and manually tested detailed descriptions, and reports build 1.9.7.22. It is used as a manual cross-check only: bulk-reuse permission is not confirmed, so the notebook does not scrape it. The queues begin entirely `pending`; the user must record the observed target-build effect, a short evidence excerpt, and the exact source URL before choosing a verdict. Conflicts remain ambiguous until resolved. No effects are auto-approved and no model training starts.
