@@ -1,3 +1,92 @@
+export function detectPlayerCandidates(imageData, {
+  minComponentPixels = 100,
+  maxCandidates = 8,
+} = {}) {
+  const width = Number(imageData?.width);
+  const height = Number(imageData?.height);
+  const pixels = imageData?.data;
+  if (!Number.isInteger(width) || !Number.isInteger(height) ||
+      width <= 0 || height <= 0 || !pixels || pixels.length < width * height * 4) {
+    throw new TypeError("valid RGBA ImageData is required");
+  }
+
+  // Pale sprite colors are an initial visual cue, not a universal player signature.
+  const mask = new Uint8Array(width * height);
+  for (let i = 0, p = 0; i < mask.length; i += 1, p += 4) {
+    const r = pixels[p], g = pixels[p + 1], b = pixels[p + 2];
+    if (r >= 155 && g >= 90 && b >= 80 && r >= g &&
+        r - g <= 110 && g - b <= 100) mask[i] = 1;
+  }
+
+  // Close tiny gaps between head and body while retaining source-pixel counts.
+  const closed = new Uint8Array(mask.length);
+  for (let y = 1; y < height - 1; y += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      const i = y * width + x;
+      if (!mask[i]) continue;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) closed[(y + dy) * width + x + dx] = 1;
+      }
+    }
+  }
+
+  const visited = new Uint8Array(closed.length);
+  const candidates = [];
+  for (let seed = 0; seed < closed.length; seed += 1) {
+    if (!closed[seed] || visited[seed]) continue;
+    const queue = [seed];
+    visited[seed] = 1;
+    let minX = width, minY = height, maxX = -1, maxY = -1;
+    let sourcePixels = 0;
+    for (let q = 0; q < queue.length; q += 1) {
+      const index = queue[q];
+      const x = index % width;
+      const y = Math.floor(index / width);
+      minX = Math.min(minX, x); minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+      if (mask[index]) sourcePixels += 1;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+          const next = ny * width + nx;
+          if (closed[next] && !visited[next]) {
+            visited[next] = 1;
+            queue.push(next);
+          }
+        }
+      }
+    }
+
+    const boxWidth = maxX - minX + 1;
+    const boxHeight = maxY - minY + 1;
+    const centerX = (minX + maxX + 1) / (2 * width);
+    const centerY = (minY + maxY + 1) / (2 * height);
+    const aspectRatio = boxWidth / boxHeight;
+    if (sourcePixels < minComponentPixels || boxWidth < 14 || boxHeight < 14 ||
+        boxWidth > width * 0.18 || boxHeight > height * 0.22 ||
+        aspectRatio < 0.45 || aspectRatio > 1.5 ||
+        centerX < 0.15 || centerX > 0.85 || centerY < 0.15 || centerY > 0.92) continue;
+
+    candidates.push({
+      label: "player_candidate",
+      confidence: null,
+      evidence: "pale-sprite-color-and-compact-component",
+      sourcePixels,
+      bounds: {
+        x: Number((minX / width).toFixed(6)),
+        y: Number((minY / height).toFixed(6)),
+        width: Number((boxWidth / width).toFixed(6)),
+        height: Number((boxHeight / height).toFixed(6)),
+      },
+      center: { x: Number(centerX.toFixed(6)), y: Number(centerY.toFixed(6)) },
+      geometry: { width: boxWidth, height: boxHeight, aspectRatio: Number(aspectRatio.toFixed(4)) },
+    });
+  }
+  return candidates.sort((a, b) => b.sourcePixels - a.sourcePixels).slice(0, maxCandidates);
+}
+
 // Lightweight, dependency-free visual feature extraction for Isaac frames.
 // Candidate regions carry geometry and color descriptors for later labeling and
 // classifier training. This module deliberately does not guess semantic classes.
@@ -151,7 +240,8 @@ export function analyzeImageData(imageData, {
     dimensions: { width, height },
     grid: { columns: cols, rows: rowCount, rgb: colorGrid },
     candidates: regions,
-    semanticStatus: "unclassified",
+    playerCandidates: detectPlayerCandidates(imageData),
+    semanticStatus: "partial",
     note: "Candidate regions include normalized geometry and color descriptors; semantic labels remain unknown until supported by labeled examples or a validated detector.",
   };
 }
