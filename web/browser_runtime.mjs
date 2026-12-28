@@ -122,6 +122,7 @@ export function createBrowserRuntime(win = window) {
   }
 
   async function observeVisual(options = {}) {
+    const { includeImage = false, ...analysisOptions } = options;
     const frame = await captureFrame();
     if (!frame.ok) return frame;
     let image;
@@ -146,7 +147,8 @@ export function createBrowserRuntime(win = window) {
         width: frame.width,
         height: frame.height,
         captureMethod: frame.captureMethod,
-        perception: analyzeImageData(imageData, options),
+        ...(includeImage ? { imageDataUrl: frame.dataUrl } : {}),
+        perception: analyzeImageData(imageData, analysisOptions),
       };
     } catch (error) {
       return {
@@ -157,17 +159,15 @@ export function createBrowserRuntime(win = window) {
   }
 
   async function captureTrainingSample() {
-    const observed = await observeVisual();
+    const observed = await observeVisual({ includeImage: true });
     if (!observed.ok) return observed;
-    const frame = await captureFrame();
-    if (!frame.ok) return frame;
     return {
       schemaVersion: 1,
       capturedAt: new Date().toISOString(),
       frame: observed.frame,
       image: {
         mimeType: "image/png",
-        dataUrl: frame.dataUrl,
+        dataUrl: observed.imageDataUrl,
       },
       extractor: {
         name: "isaac-ia-visual-features",
