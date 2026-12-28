@@ -143,7 +143,7 @@ export function planAgentAction(state, mission, memory = {}, navigation = {}) {
 }
 
 function loadMemory(win) {
-  const empty = { directionPenalty: {}, damageEvents: 0, successfulActions: 0, deaths: 0, records: [] };
+  const empty = { directionPenalty: {}, damageEvents: 0, noDamageActions: 0, deaths: 0, records: [] };
   try {
     const parsed = JSON.parse(win.localStorage?.getItem(MEMORY_KEY) ?? "null");
     if (!parsed || typeof parsed !== "object") return empty;
@@ -235,7 +235,7 @@ export function createAgentController(runtime, win = window, defaults = {}) {
         outcome: "damage",
       });
     } else if (previousAction && previousAction.kind !== "observe" && previousAction.kind !== "wait") {
-      memory.successfulActions += 1;
+      memory.noDamageActions += 1;
       record({
         frame: state.frame,
         action: previousAction.kind,
@@ -395,7 +395,7 @@ export function createAgentController(runtime, win = window, defaults = {}) {
       lastError,
       memory: {
         damageEvents: memory.damageEvents,
-        successfulActions: memory.successfulActions,
+        noDamageActions: memory.noDamageActions,
         deaths: memory.deaths,
         directionPenalty: { ...memory.directionPenalty },
         records: memory.records.length,
