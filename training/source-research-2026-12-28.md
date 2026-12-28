@@ -1,0 +1,176 @@
+# ISAAC AI — Source research catalog
+**Research snapshot:** 2026-12-28  
+**Purpose:** Find varied, high-quality material for a robust Repentance+ agent, including ordinary runs, poor runs, challenge runs and unlock progression.
+
+## How sources are classified
+
+| Role | What it teaches | Required checks |
+|---|---|---|
+| Declarative knowledge | Item effects, pools, enemies, rooms, characters, unlocks, mechanics and transformations | Revision, target build, license and conflict resolution |
+| High-skill gameplay | Survival, routing, resource management and decisions under pressure | Complete VOD, game build, continuity, source permission |
+| Unlock/challenge progression | Goal prerequisites, route planning, challenge mechanics and rewards | Exact unlock reward, successful completion, version, recording continuity |
+| Adverse/ordinary gameplay | Recovery from weak builds, errors, damage, poor item pools and losses | Do not assume title proves outcome; retain honest labels |
+| Secondary historical variety | More characters/items/rooms and diverse decision contexts | Keep older versions separate; do not overstate skill level |
+
+**Important:** A public YouTube/Twitch VOD is not automatically licensed for machine-learning use. All video entries below remain `not_checked` until explicit permission or an applicable license is verified. No videos are downloaded or committed to Git. Do not train from unreviewed entries.
+
+## 1. Primary game encyclopedia: wiki.gg
+
+Main site: https://bindingofisaacrebirth.wiki.gg/
+
+The wiki reports a large article corpus, including more than 1,700 articles in the current discovery snapshot. Main categories located:
+
+| Category | Pages shown at discovery | Why it matters |
+|---|---:|---|
+| Collectibles | 728 | Item effects, room/pool weighting, synergies and choices |
+| Trinkets | 189 | Passive effects and combinations |
+| Characters | 37 | Starting stats, abilities and unlock requirements |
+| Challenges | 46 | Special run rules and unlock rewards |
+| Bosses | 132 | Patterns, phases, hazards and route endpoints |
+| Rooms | 23 | Room layouts and rules |
+| Mechanics | 50 | General game systems |
+| Transformations | 18 | Multi-item synergy thresholds |
+| Monsters | 105 | Enemy roster and behavior |
+| Item pools | 33 | Item appearance pools and weights |
+| Pickups | 10 | Hearts, coins, keys, bombs and related resources |
+| Stages | 30 | Floors, alternate paths and progression |
+| Objects | 23 | Room objects and interactables |
+| Modes | 7 | Game modes and their rules |
+
+These are overlapping category snapshots, not a sum of unique pages. They can change. The Colab notebook now recursively crawls these categories and their subcategories, plus core reference pages, with caps of 3,000 articles and 150 categories and a one-second delay between requests. It preserves article URL, page ID, revision ID, revision timestamp, retrieval time, source category and declared rights.
+
+High-value reference pages:
+- [Items](https://bindingofisaacrebirth.wiki.gg/wiki/Items)
+- [Trinkets](https://bindingofisaacrebirth.wiki.gg/wiki/Trinkets)
+- [Achievements](https://bindingofisaacrebirth.wiki.gg/wiki/Achievements)
+- [Challenges](https://bindingofisaacrebirth.wiki.gg/wiki/Challenges)
+- [Character unlocks](https://bindingofisaacrebirth.wiki.gg/wiki/Character_unlocks)
+- [Bosses](https://bindingofisaacrebirth.wiki.gg/wiki/Bosses)
+- [Bestiary](https://bindingofisaacrebirth.wiki.gg/wiki/Bestiary_(Repentance))
+- [Rooms](https://bindingofisaacrebirth.wiki.gg/wiki/Rooms)
+- [Transformations](https://bindingofisaacrebirth.wiki.gg/wiki/Transformations)
+- [Item pools](https://bindingofisaacrebirth.wiki.gg/wiki/Item_pool)
+
+### Rights and build separation
+
+The wiki copyright page describes CC BY-SA 4.0 for text/graphics the wiki is legally able to license; game content remains the intellectual property of its respective rights holders. Treat this as permission only for material actually covered by the wiki's license, preserve attribution and share-alike obligations, and do not assume the license covers game sprites, screenshots, official artwork or embedded videos. Record the exact page revision and keep Repentance/Repentance+ facts separated. Target build reference at discovery: 1.9.7.22 (2026-12-25).
+
+## 2. Secondary item/mechanics cross-check: IsaacGuru
+
+- [IsaacGuru Item Laboratory — About](https://isaacguru.com/about)
+- The site describes data for items, trinkets, pickups, characters, transformations, curses, pools, tags and special synergies, with manually tested item-effect notes.
+- It reports Repentance+ build 1.9.7.22 at the time of discovery.
+- Use it as a fact-checking source against wiki.gg and the actual game, particularly where details are version-sensitive.
+- Its bulk-reuse license/permission has not been confirmed. Do not scrape or bulk-copy the database until its terms or the site owner's permission are checked. The item-lab is a cross-check, not the sole source of truth.
+
+## 3. High-skill player discovery: Isaac Streaking
+
+- Rules: https://www.isaacstreaking.com/about
+- Eden–Chest leaderboard: https://www.isaacstreaking.com/leaderboards/eden
+- The rules require PC/latest version, each attempt to be streamed live with VODs enabled, Hard mode, a fully unlocked Dead God save and no gameplay-changing mods. Death resets the streak.
+- This is useful for identifying players with consistent high-difficulty performance and no-reset discipline. It is **not** a speedrun leaderboard.
+- Important bias: the displayed table rewards consecutive wins, so it overrepresents successful survivor streaks. We need complete VODs and, where available, streak-ending failures as well as wins.
+- The leaderboard uses a Dead God save; therefore it is not the right source for fresh-save unlock progression.
+- The Eden–Chest table had 40 entries on 2026-12-28. The notebook stores all 40 names/ranks/streak counts as discovery metadata. Those numbers are dated leads, not current stats and not demonstrations. Individual VODs remain unreviewed.
+- Exact build must be checked. The project rules page describes Repentance; do not silently call it Repentance+.
+- The Tainted Lost leaderboard page still reports that it is under development; do not claim that character's high-streak VOD pool is already available.
+
+## 4. Unlock and challenge run candidates
+
+### CrafterLynx — best currently discovered unlock index
+
+Channel: https://www.youtube.com/@crafterlynx  
+The creator's channel also appears in the Isaac Streaking Eden–Chest table (rank 11, 252 streak at the research snapshot). This provides a separate, limited skill signal; it does not prove every linked run is expert or complete.
+
+**Guide #2 — Completing the FIRST CHALLENGES**  
+https://www.youtube.com/watch?v=p3knBIbGmuY  
+Published 2025-01-10. The description identifies Repentance+ and explains an unlock/achievement progression guide. Listed event timestamps:
+- 00:00 — Jera Rune
+- 21:55 — Ehwaz Rune
+- 45:45 — SMB Super Fan
+- 1:08:30 — Death's Touch
+- 1:24:40 — Tech.5
+
+**Guide #6 — Challenges with IMPORTANT ITEMS**  
+https://www.youtube.com/watch?v=cF9MkstAC8s  
+Published 2025-01-12. Listed event timestamps:
+- 00:00 — Perthro Rune
+- 19:52 — Algiz Rune
+- 35:17 — Chaos Card
+- 48:06 — Epic Fetus
+- 1:08:14 — Gold Heart
+
+The creator's descriptions state that full livestreams are reuploaded separately in a "Directos completos" playlist, but the exact playlist URL has not yet been resolved. These edited guide uploads should be used as **unlock-event indexes and strategy-reference pointers**, not as ground-truth movement demonstrations or full-run VODs. The full live VODs are the preferred target for behavioral annotation.
+
+### Cobalt Streak — challenge/deathless series candidates
+
+Channel: https://www.youtube.com/@CobaltStreak
+
+- [DEATHLESS UNLOCK FILE 10.0 #58 — Demo Man](https://www.youtube.com/watch?v=d2ejXp0kMdE) — published 2026-12-26; description says stream date 2026-11-09; title states Repentance. Demo Man is challenge #9 and rewards Chaos Card **if completed**. Episode outcome, complete run, continuity, mods and permissions need review.
+- [DEATHLESS UNLOCK FILE 10.0 #60 — It's in the Cards!](https://www.youtube.com/watch?v=CoS5kRQAuFA) — published 2026-12-27; description says stream date 2026-11-09; title states Repentance. It's in the Cards is challenge #14 and rewards SMB Super Fan **if completed**. Episode outcome, complete run, continuity, mods and permissions need review.
+- The series title suggests a deathless/unlock-oriented selection, so test for selection bias and restarts. These specific episodes are promising challenge examples, but Repentance+ compatibility is not verified.
+
+The challenge references confirm the reward mapping:
+- [Demo Man — wiki entry](https://bindingofisaacrebirth.wiki.gg/wiki/Demo_Man)
+- [It's in the Cards — wiki entry](https://bindingofisaacrebirth.wiki.gg/wiki/It%27s_in_the_Cards)
+- [Challenge rules and challenge unlocks](https://bindingofisaacrebirth.wiki.gg/wiki/Challenges)
+
+## 5. Poor-run and difficult-build candidates
+
+### Sinvicta
+
+Channel: https://www.youtube.com/@Sinvicta  
+[Episode #730 — “The new new WORST run of the year (so far)”](https://www.youtube.com/watch?v=nvk340mh84M) — published 2026-12-23; duration approximately 1:05:31. Candidate for adverse-run analysis because the title explicitly frames it as a poor run. It does not prove that the player loses or that the recording is uninterrupted. Version, reset policy, mod state and permission remain unknown.
+
+### AnotherMatt
+
+Channel: https://www.twitch.tv/anothermatt_  
+[VOD archive index — The Isaac !GAUNTLET+](https://twitchvods.app/anothermatt_/2951599635) — archive reports a 2026-12-07 stream lasting about 4h52. This is a long-form challenge candidate, not confirmed vanilla gameplay; retrieve/check the original Twitch VOD, challenge rules and mod status. The archive site is an index, not the source of media rights.
+
+## 6. Secondary historical variety pool
+
+### Northernlion — The Streaming of Isaac
+
+[Playlist](https://www.youtube.com/playlist?list=PL1bauNEiHIgzvbyxKeFpJUK04l1CEd9IH)
+
+Archive discovery snapshot: 257 episodes, about 38h31 total, primarily 2021–2022. It can contribute character/item/room variety and general narration/context, but it is not classified as elite-level play and is not a Repentance+ ground-truth corpus. Keep historical versions separate and only use reviewed, permitted recordings.
+
+## 7. Explicit exclusions
+
+- Speedrun.com leaderboards and speedrun VODs: excluded from behavioral training by project decision because restart/seed-fishing and speed optimization conflict with robust poor-run completion.
+- Racing+ and other speedrun-oriented modded race datasets: excluded from the core corpus; they optimize a different objective and may alter game mechanics.
+- The 178-hour fresh-file-to-Dead-God speedrun playlist: excluded despite being an unlock progression source because it is explicitly a speedrun.
+- Edited highlight reels: not behavioral ground truth. They may point to unlock events but cannot substitute for full VODs.
+- Unverified third-party video: never mark as licensed or trainable merely because it is publicly viewable.
+
+## 8. Required review before a video enters training
+
+For each individual VOD, record:
+1. Original creator/platform URL and exact start/end timestamps.
+2. Publication and recording dates, duration, whether the whole run is shown and whether the VOD has cuts or pauses.
+3. Target game build, DLC, mods and challenge rules.
+4. Character, mode, difficulty, goal, run outcome and unlock result.
+5. Whether resets/restarts occurred and whether the selected series filters out losses.
+6. Permission/license status for the proposed ML use.
+7. Annotation label provenance: ground-truth input, visually inferred action, strategic decision, or unknown.
+
+A full recording ending in a loss is still a complete uninterrupted **failed run** and should be retained with its true outcome. A cut-off VOD or a run with strategic resets is not an uninterrupted full-run demonstration. Do not convert visual movement estimates into ground-truth keyboard inputs.
+
+## 9. Current status
+
+- Source discovery is in progress; the registry now has 40 Isaac Streaking player leads plus individual unlock/challenge, poor-run and historical-variety candidates.
+- The notebook's wiki crawler has been changed to category-first discovery with a larger bounded ceiling.
+- The Colab notebook has **not** yet been executed to fetch the wiki corpus. The VODs have **not** been downloaded, licensed, reviewed or annotated.
+- No model has been trained from these sources. Do not start model training until the wiki export has been quality-checked and the VOD permissions/reviews/annotations are in place.
+
+## Source links and supporting references
+
+- wiki.gg: https://bindingofisaacrebirth.wiki.gg/
+- wiki.gg rights: https://bindingofisaacrebirth.wiki.gg/wiki/Copyrights
+- IsaacGuru: https://isaacguru.com/about
+- Isaac Streaking rules: https://www.isaacstreaking.com/about
+- Isaac Streaking Eden board: https://www.isaacstreaking.com/leaderboards/eden
+- CrafterLynx: https://www.youtube.com/@crafterlynx
+- Cobalt Streak: https://www.youtube.com/@CobaltStreak
+- Sinvicta: https://www.youtube.com/@Sinvicta
+- AnotherMatt: https://www.twitch.tv/anothermatt_
