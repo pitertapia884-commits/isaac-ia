@@ -57,7 +57,7 @@ To save the current game image as a PNG that can be attached for visual inspecti
 await window.isaacAI.downloadFrame()
 ```
 
-The initial visual extractor produces a normalized RGB grid and contrast-based candidate regions. It does not yet identify Isaac, enemies, projectiles, doors, or pickups; candidate labels remain `unknown` rather than being guessed. Capture is asynchronous and requires browser support for `HTMLCanvasElement.captureStream()`.
+The visual extractor produces a normalized RGB grid plus contrast-based candidate regions with normalized area, aspect ratio, fill ratio, mean color, color variance, luminance, and contrast descriptors. It does not yet identify Isaac, enemies, projectiles, doors, or pickups; candidate labels remain `unknown` rather than being guessed. These descriptors are inputs for the upcoming labeled-sample and classifier pipeline. Capture is asynchronous and requires browser support for `HTMLCanvasElement.captureStream()`.
 
 Stop and release any held inputs with:
 
