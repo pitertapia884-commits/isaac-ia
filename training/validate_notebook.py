@@ -48,8 +48,8 @@ def main() -> None:
             ) from exc
         parsed_code_cells += 1
 
-    assert parsed_code_cells >= 12, "Unexpectedly few executable cells"
-    assert len(cells) >= 28, "Expected expanded source, wiki and open-data ingestion cells"
+    assert parsed_code_cells >= 13, "Unexpectedly few executable cells"
+    assert len(cells) >= 30, "Expected expanded source, wiki, open-data and ID-join cells"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
@@ -95,12 +95,20 @@ def main() -> None:
     assert "CORE_WIKI_PAGES + list(page_titles.keys())" in wiki_code
     assert "categorymembers" in wiki_code
     assert "declared_rights" in wiki_code
-    assert "speedrun.com/api" not in "\n".join(source_text(c) for c in cells)
+    assert "'Item_id'" in wiki_code and "'Trinkets'" in wiki_code
+
+    id_join_code = source_text(cells[29])
+    assert "extract_entity_index('Item_id', 'collectible', '5.100')" in id_join_code
+    assert "extract_entity_index('Trinkets', 'trinket', '5.350')" in id_join_code
+    assert "validate='many_to_one'" in id_join_code
+    assert "target_build_verified'] = False" in id_join_code
+    assert "conflicting_names" in id_join_code
+    assert "speedrun.com/api" not in "\\n".join(source_text(c) for c in cells)
 
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
         "40 player leads; 15 video/playlist candidates; category-first wiki crawl; "
-        "licensed Isaac Codex JSON ingestion."
+        "licensed Isaac Codex JSON ingestion; ID/name cross-check."
 
     )
 
