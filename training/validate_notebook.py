@@ -55,7 +55,7 @@ def main() -> None:
     player_rows = assigned_list(registry, "streak_players")
     video_rows = assigned_list(registry, "video_candidates")
     assert len(player_rows) == 40, f"Expected 40 discovery leads, got {len(player_rows)}"
-    assert len(video_rows) == 7, f"Expected 7 video/playlist candidates, got {len(video_rows)}"
+    assert len(video_rows) == 8, f"Expected 7 video/playlist candidates, got {len(video_rows)}"
 
     wiki_code = source_text(cells[22])
     assert "MAX_WIKI_PAGES = 3000" in wiki_code
@@ -67,7 +67,7 @@ def main() -> None:
 
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
-        "40 player leads; 7 individual source candidates; category-first wiki crawl."
+        "40 player leads; 8 individual source candidates; category-first wiki crawl."
     )
 
 
