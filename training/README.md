@@ -65,7 +65,7 @@ The notebook now crawls high-value wiki categories recursively instead of taking
 
 ### Name/ID resolution for collectible and trinket facts
 
-- The core wiki crawl now prioritizes the [Item ID index](https://bindingofisaacrebirth.wiki.gg/wiki/Item_id) as well as the [Trinkets](https://bindingofisaacrebirth.wiki.gg/wiki/Trinkets) article. Collectibles use entity IDs in the `5.100.x` namespace; trinkets use `5.350.x`.
+- The core wiki crawl uses the canonical [Items](https://bindingofisaacrebirth.wiki.gg/wiki/Items) listing (the `Item_id` URL redirects to it) and the [Trinkets](https://bindingofisaacrebirth.wiki.gg/wiki/Trinkets) article. Collectibles use entity IDs in the `5.100.x` namespace; trinkets use `5.350.x`. The extractor reports the resolved title, revision, HTML length and a short preview if a page returns no HTML tables.
 - A new Colab step requests the rendered wiki tables, extracts rows with those exact namespaces, preserves page revision IDs, and joins Isaac Codex summaries using both `entity_type` and numeric ID. Collectible 15 and trinket 15 therefore remain separate entities.
 - Conflicting names are recorded as conflicts; missing matches stay missing. The join does not invent item names or silently choose one.
 - The named export remains a candidate dataset with `target_build_verified=false`. It still needs current Repentance+ 1.9.7.22 cross-checks; the Codex summaries cite an older fixed wiki revision.
