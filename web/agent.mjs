@@ -362,7 +362,7 @@ export function createAgentController(runtime, win = window, defaults = {}) {
   }
 
   function start(nextMission = {}) {
-    if (running) return status();
+    if (running) return currentStatus();
     const character = String(nextMission.character ?? "unknown").trim();
     const goal = String(nextMission.goal ?? "mom").trim();
     if (!character || !goal) throw new TypeError("mission character and goal are required");
