@@ -186,7 +186,7 @@ def main() -> None:
         "expected_objects != 71",
         "expected_events != 149",
         "No facts were verified or auto-approved",
-        "No model training was started",
+        "no model training was started",
     ):
         assert required in independent_review_code, f"Missing independent historical review feature: {required}"
     assert "requests.get" not in independent_review_code
