@@ -101,6 +101,8 @@ def main() -> None:
     assert "extract_entity_index('Items', 'collectible', '5.100')" in id_join_code
     assert "resolved title:" in id_join_code
     assert "HTML preview:" in id_join_code
+    assert r"re.sub(r'\s+'" in id_join_code
+    assert r"re.sub(r'\\s+'" not in id_join_code
     assert "extract_entity_index('Trinkets', 'trinket', '5.350')" in id_join_code
     assert "validate='many_to_one'" in id_join_code
     assert "target_build_verified'] = False" in id_join_code
