@@ -2,37 +2,52 @@
 
 Autonomous agent for **The Binding of Isaac: Repentance+**.
 
-## Project status
+## Project direction
 
-The repository currently contains a read-only browser telemetry reader and a Rust telemetry contract. The next milestone is a source-backed knowledge layer for items and synergies, followed by connecting observed inventory to that knowledge. Automated gameplay comes later, after perception and control can be tested independently.
+The order is deliberate: **build the playable agent first, train it afterwards**. Training is not a substitute for building the system that will perceive, reason, act, and evaluate.
+
+## Current implementation
+
+- Rust decision core with high-level missions and explicit strategic goals.
+- A policy loop that consumes a game observation and emits a structured decision.
+- Initial tactical priorities: survive identified projectile danger, attack detected enemies, collect useful reachable pickups after a room is clear, and choose an open route.
+- Outcome tracking that associates the previous decision with the next observed result, including health loss and run completion.
+- Versioned item and synergy knowledge loaded and validated at application startup.
+- Browser telemetry reader and Rust telemetry contract remain separate from the decision engine.
+
+The current policy is an untrained baseline. It is **not yet a complete player**: the observation adapter does not yet provide all the fields the decision engine can accept, and the action adapter does not yet translate decisions into Firefox controls.
+
+## Architecture and build order
+
+1. **Agent core (current priority):** mission representation, strategic planning, tactical decisions, action contracts, and outcome evaluation.
+2. **Perception adapter:** turn real game observations into a normalized state for the agent. Keep uncertain or missing values explicit.
+3. **Action adapter:** translate agent actions into controlled game inputs, with safety checks and a stop mechanism.
+4. **Closed-loop runtime:** repeatedly observe, decide, act, and verify the result in the real game.
+5. **Knowledge integration:** use item, character, enemy, boss, room, and synergy knowledge when evaluating choices. The current six-item dataset is only a pipeline sample.
+6. **Training:** only after the agent exists and produces reliable experience records, learn from human demonstrations and its own runs; later evaluate reinforcement learning in a repeatable environment.
 
 ## Development workflow
 
 - **Rust source:** GitHub Codespaces.
 - **Build and checks:** GitHub Actions.
-- **Model training:** Google Colab (planned).
+- **Model training:** Google Colab, after the agent and data pipeline are ready.
 - **Runtime:** Arch Linux; the laptop is not used to train large models.
 
-## Architecture
+## Current game environment
 
-The system will be developed in separate parts:
-
-1. Capture and input integration.
-2. Visual perception and game-state observation.
-3. Versioned game knowledge (items, effects, unlocks, synergies).
-4. Decision-making and run planning.
-5. Experience memory, learning and evaluation.
-
-The game is currently accessed through [tboi.online](https://tboi.online/), in Firefox on Arch Linux.
+The target environment is [tboi.online](https://tboi.online/) in Firefox on Arch Linux. The browser integration must remain decoupled from the agent so the perception or control method can change without rewriting the decision system.
 
 ## Knowledge base
 
-The first source-backed dataset lives in `knowledge/items.json`. It stores item identity, DLC, effects, numeric stat changes, unlock metadata, source URLs, confidence, and whether a record has been checked against the live web port. Synergies are separate records with their own conditions and provenance.
+The starter dataset lives in `knowledge/items.json`. It stores item identity, effects, numeric stat changes, unlock metadata, source URLs, confidence, and whether a record has been checked against the live web port. Synergies are separate records with their own conditions and provenance.
 
-Load and validate the starter dataset through `KnowledgeBase::from_json`. The initial six entries are only a schema and pipeline sample, not the complete encyclopedia. Missing unlock conditions and quality values remain null rather than guessed.
+Load and validate the dataset through `KnowledgeBase::from_json`. The initial six entries are only a schema and pipeline sample, not the complete encyclopedia. Missing unlock conditions and quality values remain unknown rather than guessed.
 
-Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). Its author describes a semi-automated process based on game XML files, manually checked detailed descriptions, and an update for Repentance+ dated December 25, 2026. The live port's exact build still needs independent compatibility validation.
+Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). The live port's exact build still needs independent compatibility validation.
 
-## Data quality
+## Boundaries and known gaps
 
-The item and character encyclopedia will cover Repentance+ content, including locked content. Unknown fields must remain explicitly unknown; every factual record should carry sources, version information, and verification status.
+- The decision engine currently accepts normalized observations; it does not yet perceive the full game screen or game memory by itself.
+- Decisions are structured proposals, not live key presses. Real input stays disabled until the adapter is tested independently.
+- The first policy is intentionally simple and deterministic. It is a functional baseline to extend, not a claim of skilled gameplay.
+- No neural model has been trained. Training begins only after the agent can complete a reliable observe-decide-act-evaluate loop and collect meaningful experience.
