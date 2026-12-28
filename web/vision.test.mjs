@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { analyzeImageData, VISION_VERSION } from "./vision.mjs";
+import { analyzeImageData, detectPlayerCandidates, VISION_VERSION } from "./vision.mjs";
 
 function image(width, height, color = [80, 80, 80]) {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -57,4 +57,35 @@ test("visual extractor finds candidate geometry and color descriptors", () => {
 test("visual extractor rejects invalid image data", () => {
   assert.throws(() => analyzeImageData(null), /ImageData/);
   assert.throws(() => analyzeImageData({ width: 4, height: 4, data: [] }), /ImageData/);
+});
+
+
+test("player detector proposes a compact pale sprite and ignores HUD-side blobs", () => {
+  const frame = image(160, 120, [45, 30, 25]);
+  const paint = (x0, y0, x1, y1, color = [225, 165, 160]) => {
+    for (let y = y0; y < y1; y += 1) {
+      for (let x = x0; x < x1; x += 1) {
+        frame.data.set([...color, 255], (y * frame.width + x) * 4);
+      }
+    }
+  };
+  // Head and body are separated by a small gap, as in the inspected live frame.
+  paint(67, 34, 93, 58);
+  paint(72, 60, 88, 78);
+  paint(5, 20, 20, 42); // HUD-like pale patch outside the playfield center.
+
+  const candidates = detectPlayerCandidates(frame);
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].label, "player_candidate");
+  assert.equal(candidates[0].confidence, null);
+  assert.equal(candidates[0].center.x, 0.5);
+  assert.ok(candidates[0].center.y > 0.4 && candidates[0].center.y < 0.5);
+  assert.ok(candidates[0].geometry.width >= 26);
+  assert.ok(candidates[0].geometry.height >= 44);
+});
+
+test("player detector returns no semantic claim for a flat frame", () => {
+  const result = analyzeImageData(image(64, 36));
+  assert.deepEqual(result.playerCandidates, []);
+  assert.equal(result.semanticStatus, "unclassified");
 });
