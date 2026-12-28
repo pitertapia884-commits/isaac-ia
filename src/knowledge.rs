@@ -93,6 +93,14 @@ impl KnowledgeBase {
             if item.description.trim().is_empty() || item.effects.is_empty() {
                 return Err(format!("{} must include a description and at least one effect tag", item.name));
             }
+            if item.quality.is_some_and(|quality| quality > 4) {
+                return Err(format!("{} has an invalid quality (expected 0..=4)", item.name));
+            }
+            if item.stat_changes.iter().any(|change| {
+                change.stat.trim().is_empty() || !change.value.is_finite()
+            }) {
+                return Err(format!("{} contains an invalid stat change", item.name));
+            }
             validate_sources(&item.sources, &item.name)?;
         }
 
@@ -104,6 +112,17 @@ impl KnowledgeBase {
             if synergy.participants.len() < 2 || synergy.description.trim().is_empty() {
                 return Err(format!("{} needs at least two participants and a description", synergy.id));
             }
+            for participant in &synergy.participants {
+                if participant.kind.trim().is_empty() || participant.name.trim().is_empty() {
+                    return Err(format!("{} contains an incomplete participant", synergy.id));
+                }
+                if participant
+                    .id
+                    .is_some_and(|id| !item_keys.contains(&(participant.kind.as_str(), id)))
+                {
+                    return Err(format!("{} references an unknown participant ID", synergy.id));
+                }
+            }
             validate_sources(&synergy.sources, &synergy.id)?;
         }
 
@@ -114,6 +133,25 @@ impl KnowledgeBase {
         self.items
             .iter()
             .find(|item| item.kind == "collectible" && item.id == id)
+    }
+
+    pub fn items_with_effect(&self, effect: &str) -> Vec<&ItemRecord> {
+        self.items
+            .iter()
+            .filter(|item| item.effects.iter().any(|tag| tag == effect))
+            .collect()
+    }
+
+    pub fn synergies_for_item(&self, id: u32) -> Vec<&SynergyRecord> {
+        self.synergies
+            .iter()
+            .filter(|synergy| {
+                synergy
+                    .participants
+                    .iter()
+                    .any(|participant| participant.id == Some(id))
+            })
+            .collect()
     }
 
     pub fn search_name(&self, query: &str) -> Vec<&ItemRecord> {
