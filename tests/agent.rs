@@ -52,11 +52,11 @@ fn agent_prioritizes_dodging_a_dangerous_projectile() {
         .unwrap()
         .threats
         .push(ThreatObservation {
-        position: Position { x: 120.0, y: 100.0 },
-        velocity: None,
-        is_projectile: true,
-        dangerous: true,
-    });
+            position: Position { x: 120.0, y: 100.0 },
+            velocity: None,
+            is_projectile: true,
+            dangerous: true,
+        });
     let decision = agent.step(&state);
     assert_eq!(decision.goal, StrategicGoal::Survive);
     assert_eq!(
@@ -69,12 +69,17 @@ fn agent_prioritizes_dodging_a_dangerous_projectile() {
 fn agent_attacks_a_detected_enemy() {
     let mut agent = Agent::new(mission());
     let mut state = observation(30);
-    state.room.as_mut().unwrap().threats.push(ThreatObservation {
-        position: Position { x: 140.0, y: 80.0 },
-        velocity: None,
-        is_projectile: false,
-        dangerous: true,
-    });
+    state
+        .room
+        .as_mut()
+        .unwrap()
+        .threats
+        .push(ThreatObservation {
+            position: Position { x: 140.0, y: 80.0 },
+            velocity: None,
+            is_projectile: false,
+            dangerous: true,
+        });
     let decision = agent.step(&state);
     assert_eq!(decision.goal, StrategicGoal::ClearRoom);
     assert_eq!(
@@ -93,11 +98,11 @@ fn agent_collects_a_useful_pickup_after_clearing_the_room() {
         .unwrap()
         .pickups
         .push(PickupObservation {
-        position: Position { x: 80.0, y: 90.0 },
-        collectible_id: Some(1),
-        useful: true,
-        reachable: true,
-    });
+            position: Position { x: 80.0, y: 90.0 },
+            collectible_id: Some(1),
+            useful: true,
+            reachable: true,
+        });
     let decision = agent.step(&state);
     assert_eq!(decision.goal, StrategicGoal::CollectUsefulPickup);
     assert!(matches!(decision.action, Action::CollectPickup(_)));
@@ -107,12 +112,17 @@ fn agent_collects_a_useful_pickup_after_clearing_the_room() {
 fn agent_uses_a_goal_directed_open_door() {
     let mut agent = Agent::new(mission());
     let mut state = observation(50);
-    state.room.as_mut().unwrap().doors.push(DoorObservation {
-        position: Position { x: 200.0, y: 100.0 },
-        kind: DoorKind::Normal,
-        open: true,
-        leads_toward_goal: Some(true),
-    });
+    state
+        .room
+        .as_mut()
+        .unwrap()
+        .doors
+        .push(DoorObservation {
+            position: Position { x: 200.0, y: 100.0 },
+            kind: DoorKind::Normal,
+            open: true,
+            leads_toward_goal: Some(true),
+        });
     let decision = agent.step(&state);
     assert_eq!(decision.goal, StrategicGoal::ReachMissionTarget);
     assert!(matches!(decision.action, Action::EnterDoor(_)));
