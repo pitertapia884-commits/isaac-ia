@@ -54,8 +54,19 @@ def main() -> None:
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
     video_rows = assigned_list(registry, "video_candidates")
+    video_appends = [
+        node for node in ast.walk(registry)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "append"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "video_candidates"
+    ]
+    video_candidate_count = len(video_rows) + len(video_appends)
     assert len(player_rows) == 40, f"Expected 40 discovery leads, got {len(player_rows)}"
-    assert len(video_rows) == 8, f"Expected 7 video/playlist candidates, got {len(video_rows)}"
+    assert video_candidate_count == 8, (
+        f"Expected 8 video/playlist candidates, got {video_candidate_count}"
+    )
 
     wiki_code = source_text(cells[22])
     assert "MAX_WIKI_PAGES = 3000" in wiki_code
