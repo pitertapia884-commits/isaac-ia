@@ -106,7 +106,7 @@ The tactical layer recognizes entity types 1 (player), 5 (pickup), 9 (projectile
 
 ### Teach the movement policy with human gameplay
 
-The recorder observes your real movement keys and pairs them with the current verified player/entity state. It does not send inputs or control the game. Start it while playing normally:
+The recorder observes your real WASD movement keys (arrow keys are firing controls in this port) and pairs them with the current verified player/entity state. It does not send inputs or control the game. Start it while playing normally:
 
 ```js
 window.isaacAI.demonstrations.start()
