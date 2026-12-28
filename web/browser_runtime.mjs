@@ -160,6 +160,8 @@ export function createBrowserRuntime(win = window) {
 
   return {
     read,
+    captureFrame,
+    downloadFrame,
     press,
     release,
     releaseAll,
