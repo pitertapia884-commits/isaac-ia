@@ -32,6 +32,27 @@ Open [isaac_colab.ipynb](./isaac_colab.ipynb) in Google Colab. It now:
 
 The notebook does not scrape or download third-party videos, infer hidden keyboard input as ground truth, or claim that a source is verified before a human review. The Isaac Streaking entry is only a discovery candidate until individual VODs and build compatibility are checked. Its Eden–Chest leaderboard currently provides a starting roster of high-streak players (including chewy4u, iLFantasmaDelleNevi, Coma_Toes, LaMeche00, Andvil82, thereisnofuture and CrafterLynx); leaderboard streak counts are stored with a discovery date as evidence for finding skilled players, not as behavioral training data. The roster is provisional and each VOD still needs review for continuity, game build, outcome and permitted use.\n\nThe notebook also has a bounded MediaWiki API ingestion path for wiki.gg: it tests API access and declared rights, then exports article wikitext with page/revision/timestamp provenance in small batches. Start with the default 100-page limit and increase gradually only after checking API behavior and site terms. It does not fetch images or other media. IsaacGuru's Repentance+ Item Laboratory is included as a cross-check for manually tested item effects, pools, tags, unlocks and special synergies; the site reports build 1.9.7.22 at discovery. Version-specific facts must remain separated.
 
+## Expanded source research — 2026-12-28
+
+See [source-research-2026-12-28.md](./source-research-2026-12-28.md) for the reviewed discovery catalog, source types, coverage and caveats.
+
+### Unlock/challenge material
+
+- **CrafterLynx — 0 to DEAD GOD GUIDE #2:** Repentance+ guide with timestamped unlock events for Jera, Ehwaz, SMB Super Fan, Death's Touch and Tech.5. The description says full streams are reuploaded separately; the exact full-VOD playlist still needs to be resolved. Treat the edited guide as an unlock index, not a ground-truth movement demonstration.
+- **CrafterLynx — guide #6:** timestamped unlock events for Perthro, Algiz, Chaos Card, Epic Fetus and Gold Heart. Same use limitation as above.
+- **Cobalt Streak — DEATHLESS UNLOCK FILE #58/#60:** candidate challenge episodes for Demo Man and It's in the Cards. The linked challenges reward Chaos Card and SMB Super Fan respectively if completed; each episode's outcome and full-run continuity still need checking.
+
+### Additional gameplay candidates
+
+- **Sinvicta #730** is an adverse-run candidate by title; its outcome, version and reset policy remain unknown.
+- **AnotherMatt !GAUNTLET+** is a long-form challenge VOD index; verify mod rules and the original stream before use.
+- **Northernlion's The Streaming of Isaac** is a large historical variety archive, not an expert-only or Repentance+ source. Use only as a separate, older-version diversity set.
+- Isaac Streaking now stores the full 40-player Eden–Chest discovery snapshot, not only the first eight. This is a player search index, not 40 verified VODs. Account for winner-survivor bias and seek streak-ending losses as well.
+
+### Wiki coverage
+
+The notebook now crawls high-value wiki categories recursively instead of taking the first 100 alphabetic articles. It begins with collectibles, trinkets, characters, challenges, bosses, rooms, mechanics, transformations, monsters, item pools, pickups, stages, objects and modes, plus core reference pages. Current caps are 3,000 articles / 150 categories with a one-second request delay. The crawl records revision metadata and declared rights; it does not fetch game assets or video.
+
 ## Demonstration schema
 
 - `schemas/demonstration-v2.schema.json`: professional full-run source metadata, timestamped observations, low-level actions, strategic decisions, outcomes and annotation provenance.
