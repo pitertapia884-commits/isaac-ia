@@ -1,3 +1,4 @@
+pub mod knowledge;
 pub mod telemetry;
 
 /// Starts the ISAAC AI application.
