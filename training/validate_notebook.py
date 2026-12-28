@@ -153,6 +153,7 @@ def main() -> None:
         "isaac_codex_historical_markers_review.csv",
         "isaac_codex_historical_marker_profile.json",
         "marker_counts_by_version",
+        "re.search(r'\\\\[(Added|Removed) in ([^\\\\]]+)\\\\]'",
         "unparsed_markers",
         "No effects were verified or auto-approved",
     ):
