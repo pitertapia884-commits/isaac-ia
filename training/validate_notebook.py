@@ -126,7 +126,7 @@ def main() -> None:
         "target_build_verified",
         "isaac_codex_named_candidates_audit.json",
         "structurally_clean",
-        "Do not certify gameplay effects",
+        "does not certify gameplay effects",
     ):
         assert required in audit_code, f"Missing export-audit check: {required}"
 
