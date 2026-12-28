@@ -45,13 +45,19 @@ Capture the composited game image through `canvas.captureStream()` and convert i
 await window.isaacAI.captureFrame()
 ```
 
+Run the first visual feature extractor on a fresh frame (returns a color grid and contrast-based candidate regions; semantic labels are intentionally left unknown until a detector is trained):
+
+```js
+await window.isaacAI.observeVisual()
+```
+
 To save the current game image as a PNG that can be attached for visual inspection:
 
 ```js
 await window.isaacAI.downloadFrame()
 ```
 
-This captures pixels only; it does not yet identify Isaac, enemies, projectiles, doors, or pickups. Capture is asynchronous and requires browser support for `HTMLCanvasElement.captureStream()`.
+The initial visual extractor produces a normalized RGB grid and contrast-based candidate regions. It does not yet identify Isaac, enemies, projectiles, doors, or pickups; candidate labels remain `unknown` rather than being guessed. Capture is asynchronous and requires browser support for `HTMLCanvasElement.captureStream()`.
 
 Stop and release any held inputs with:
 
