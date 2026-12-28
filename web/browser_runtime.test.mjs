@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createBrowserRuntime } from "./browser_runtime.js";
+
+function makeWindow() {
+  const events = [];
+  const listeners = new Map();
+  const win = {
+    document: {
+      hidden: false,
+      addEventListener(name, fn) { listeners.set("doc:" + name, fn); },
+    },
+    addEventListener(name, fn) { listeners.set(name, fn); },
+    setTimeout,
+    events,
+    isaacGuest: {
+      u8() { return 0; },
+      u32(address) {
+        if (address === 0x00c7169c) return 0x1000;
+        if (address === 0x00c71678) return 0x2000;
+        if (address === 0x2000 + 0x1baa8) return 0x3000;
+        if (address === 0x2000 + 0x1baac) return 0x3004;
+        if (address === 0x3000) return 0x4000;
+        if (address === 0x2000 + 0x264f8) return 321;
+        if (address === 0x4000 + 0x1364) return 2;
+        return 0;
+      },
+    },
+    isaacInjectKey(key, down, source) { events.push({ key, down, source }); },
+  };
+  return { win, listeners };
+}
+
+test("browser runtime reads the real-port telemetry shape", () => {
+  const { win } = makeWindow();
+  const runtime = createBrowserRuntime(win);
+  const state = runtime.read();
+  assert.equal(state.ok, true);
+  assert.equal(state.frame, 321);
+  assert.equal(state.playerCount, 1);
+  assert.equal(state.bombs, 2);
+  assert.equal(state.paused, false);
+  runtime.stop();
+});
+
+test("input is sent through the port API and released after a tap", async () => {
+  const { win } = makeWindow();
+  const runtime = createBrowserRuntime(win);
+  const result = await runtime.tap("d", 60);
+  assert.equal(result.released, true);
+  assert.deepEqual(win.events, [
+    { key: "d", down: true, source: "isaac-ai" },
+    { key: "d", down: false, source: "isaac-ai" },
+  ]);
+  runtime.stop();
+});
+
+test("input is blocked when the game is paused or the tab is hidden", () => {
+  const { win } = makeWindow();
+  const runtime = createBrowserRuntime(win);
+  win.document.hidden = true;
+  assert.throws(() => runtime.press("d"), /hidden/);
+  win.document.hidden = false;
+  win.isaacGuest.u32 = (address) => address === 0x00c7169c ? 0x1000
+    : address === 0x00c71678 ? 0x2000
+    : address === 0x2000 + 0x1baa8 ? 0x3000
+    : address === 0x2000 + 0x1baac ? 0x3004
+    : address === 0x3000 ? 0x4000
+    : address === 0x2000 + 0x23a74 ? 1 : 0;
+  assert.throws(() => runtime.press("d"), /paused/);
+  runtime.stop();
+});
