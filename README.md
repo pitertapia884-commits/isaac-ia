@@ -45,7 +45,7 @@ Capture the composited game image through `canvas.captureStream()` and convert i
 await window.isaacAI.captureFrame()
 ```
 
-Run the first visual feature extractor on a fresh frame (returns a color grid and contrast-based candidate regions; semantic labels are intentionally left unknown until a detector is trained):
+Run visual perception on a fresh frame (returns the color grid, contrast regions, and provisional player candidates when a compact pale sprite is found; these candidates are not yet confirmed player detections):
 
 ```js
 await window.isaacAI.observeVisual()
@@ -65,7 +65,7 @@ await window.isaacAI.downloadTrainingSample()
 
 The JSON sample is intentionally marked `unlabeled`; its allowed annotation labels are `player`, `enemy`, `projectile`, `door`, `pickup`, `obstacle`, and `other`. Do not train a classifier from unverified candidate regions.
 
-The visual extractor produces a normalized RGB grid plus contrast-based candidate regions with normalized area, aspect ratio, fill ratio, mean color, color variance, luminance, and contrast descriptors. It does not yet identify Isaac, enemies, projectiles, doors, or pickups; candidate labels remain `unknown` rather than being guessed. These descriptors are inputs for the upcoming labeled-sample and classifier pipeline. Capture is asynchronous and requires browser support for `HTMLCanvasElement.captureStream()`.
+The visual extractor produces a normalized RGB grid plus contrast-based candidate regions with normalized area, aspect ratio, fill ratio, mean color, color variance, luminance, and contrast descriptors. Version 3 adds a provisional player-candidate heuristic based on pale sprite colors, connected components, and compact geometry. It returns `player_candidate` with `confidence: null`; it does not claim a verified player identity and can miss differently colored characters or confuse similar sprites. All other semantic classes remain unclassified. The first manually inspected frame annotations are recorded in `knowledge/vision_samples/frame-204-annotations.json`; this is one tutorial-room example, not a training set. Capture is asynchronous and requires browser support for `HTMLCanvasElement.captureStream()`.
 
 Stop and release any held inputs with:
 
@@ -105,7 +105,7 @@ Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). The
 
 ## Boundaries and known gaps
 
-- The decision engine currently accepts normalized observations. The browser adapter can now capture the rendered game canvas as a PNG, but semantic visual recognition (player/enemies/projectiles/doors/pickups) and conversion into normalized observations are not implemented yet.
+- The decision engine currently accepts normalized observations. The browser adapter can capture the rendered game canvas and propose player candidates, but robust player recognition, enemies/projectiles/doors/pickups detection, and conversion into normalized observations are not implemented yet.
 - Decisions are structured proposals, not live key presses. Real input stays disabled until the adapter is tested independently.
 - The first policy is intentionally simple and deterministic. It is a functional baseline to extend, not a claim of skilled gameplay.
 - No neural model has been trained. Training begins only after the agent can complete a reliable observe-decide-act-evaluate loop and collect meaningful experience.
