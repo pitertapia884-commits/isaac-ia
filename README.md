@@ -14,7 +14,7 @@ The order is deliberate: **build the playable agent first, train it afterwards**
 - Outcome tracking that associates the previous decision with the next observed result, including health loss and run completion.
 - Versioned item and synergy knowledge loaded and validated at application startup.
 - Browser telemetry reader and Rust telemetry contract remain separate from the decision engine.
-- Browser runtime adapter exposes verified read-only snapshots, the port's native keyboard injection API, and PNG capture of the largest game canvas; input is opt-in, time-bounded, and released on blur/tab hiding.
+- Browser runtime adapter exposes verified read-only snapshots, the port's native keyboard injection API, and asynchronous PNG capture through the canvas video stream to avoid black WebGL drawing-buffer exports; input is opt-in, time-bounded, and released on blur/tab hiding.
 
 The current policy is an untrained baseline. It is **not yet a complete player**: the observation adapter does not yet provide all the fields the decision engine can accept, and the action adapter does not yet translate decisions into Firefox controls.
 
@@ -39,19 +39,19 @@ Only when an active run is visible and unpaused, test a short movement input:
 await window.isaacAI.tap("d", 120)
 ```
 
-Capture a PNG of the game canvas (the returned `dataUrl` is the image payload for a future vision worker):
+Capture the composited game image through `canvas.captureStream()` and convert its video frame to PNG; all-black frames are rejected:
 
 ```js
-window.isaacAI.captureFrame()
+await window.isaacAI.captureFrame()
 ```
 
 To save the current game image as a PNG that can be attached for visual inspection:
 
 ```js
-window.isaacAI.downloadFrame()
+await window.isaacAI.downloadFrame()
 ```
 
-This captures pixels only; it does not yet identify Isaac, enemies, projectiles, doors, or pickups. A browser canvas security restriction is reported as a structured error rather than guessed around.
+This captures pixels only; it does not yet identify Isaac, enemies, projectiles, doors, or pickups. Capture is asynchronous and requires browser support for `HTMLCanvasElement.captureStream()`.
 
 Stop and release any held inputs with:
 
