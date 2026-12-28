@@ -150,6 +150,7 @@ function loadMemory(win) {
     return {
       ...empty,
       ...parsed,
+      noDamageActions: parsed.noDamageActions ?? parsed.successfulActions ?? empty.noDamageActions,
       directionPenalty: parsed.directionPenalty && typeof parsed.directionPenalty === "object"
         ? parsed.directionPenalty : {},
       records: Array.isArray(parsed.records) ? parsed.records.slice(-500) : [],
