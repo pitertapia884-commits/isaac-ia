@@ -178,6 +178,50 @@ Channel: https://www.twitch.tv/anothermatt_
 
 Archive discovery snapshot: 257 episodes, about 38h31 total, primarily 2021–2022. It can contribute character/item/room variety and general narration/context, but it is not classified as elite-level play and is not a Repentance+ ground-truth corpus. Keep historical versions separate and only use reviewed, permitted recordings.
 
+## 6B. Long-form streamed gameplay archives
+
+These are useful discovery leads because their archives identify the Isaac portion of a longer stream. The Isaac chapter may contain multiple separate runs; a timestamped category segment is not proof of a single full, uninterrupted run.
+
+### CobaltStreak — Deathless Isaac File / Tainted Lost streak
+
+The archive labels these segments as The Binding of Isaac: Repentance. Exact build, run count, game mods, continuity, restart policy and media permissions remain unverified.
+
+| VOD archive | Date | Isaac chapter in stream | Overall stream |
+|---|---|---:|---:|
+| [Deathless Isaac File + Tainted Lost and more](https://twitchvods.app/cobaltstreak/2946481716) | 2026-12-01 | 00:00–05:31:00 | 10h03 |
+| [Ghost Pepper — Deathless Isaac File + Tainted Lost Streak](https://twitchvods.app/cobaltstreak/2949287980) | 2026-12-04 | 00:00–04:31:54 | 10h27 |
+| [Deathless Isaac File + Tainted Lost Streak](https://twitchvods.app/cobaltstreak/2953262692) | 2026-12-08 | 00:00–01:14:55 | 6h49 |
+| [Deathless File Grind + Tainted Lost Streak](https://twitchvods.app/cobaltstreak/2958913790) | 2026-12-14 | 00:00–02:03:53 | 9h22 |
+| [Deathless Isaac File + Tainted Lost Streak](https://twitchvods.app/cobaltstreak/2960852440) | 2026-12-17 | 00:00–02:59:20 | 6h49 |
+| [WE are BACK — Deathless Isaac](https://twitchvods.app/cobaltstreak/2927781606) | 2026-11-13 | 00:00–02:31:40 | 14h12 |
+| same VOD, second Isaac chapter | 2026-11-13 | 04:01:13–05:54:42 | 14h12 |
+| [Uncathon — Deathless Isaac up first](https://twitchvods.app/cobaltstreak/2937829884) | 2026-11-22 | 00:00–01:18:19 | 7h49 |
+
+These are candidate stream segments, not eight runs. The Deathless/streak format has survivor bias and is likely a selected sample of high-risk situations. Use for skilled decisions and Tainted Lost context only after splitting the stream into individual runs and marking any resets/failures honestly.
+
+### AnotherMatt_ — custom challenge archive
+
+Archive index: https://twitchvods.app/anothermatt_
+
+The channel index reports 41 VODs, 26 categorized as Repentance, about 182 hours of archived video, and 21.7K followers at discovery. This is evidence of a large creator archive, not a formal skill ranking.
+
+Individual candidates:
+- [Isaac !GAUNTLET+](https://twitchvods.app/anothermatt_/2967265703) — 3h51 Isaac segment.
+- [Isaac !GAUNTLET+](https://twitchvods.app/anothermatt_/2966351576) — 4h46 Isaac segment.
+- [Isaac WACKY BINGO vs Gross Vtuber](https://twitchvods.app/anothermatt_/2962433289) — 3h41 Isaac segment.
+- [Isaac !GAUNTLET+](https://twitchvods.app/anothermatt_/2960846367) — 3h53 Isaac segment.
+
+These belong in a custom-challenge/modded variety pool, not the core vanilla policy dataset. Verify the mod list, challenge rules and whether the stream segment includes multiple runs before annotation.
+
+### MaflaTV — Spanish fresh-save-to-Dead-God archive
+
+- [Twitch VOD archive index](https://twitchvods.app/es/maflatv)
+- The discovery snapshot reports 89 total VODs, 86 The Binding of Isaac: Repentance VODs, approximately 280 hours, and an archive date range from 2021-09-30 to 2026-12-18.
+- The archive includes a “+6000h 0 a Dead God” progression series. Its day-23 stream title reports progress at 373/641 achievements.
+- This is a useful Spanish-language discovery index for fresh-save unlock/progression and ordinary gameplay diversity. It is not a claim that all 86 VODs are complete, uninterrupted, vanilla or available for training.
+
+All archive sites are discovery indexes; the recording still belongs to its creator. Do not scrape/download or train from an archive without checking the creator/platform terms and obtaining permission where necessary.
+
 ## 7. Explicit exclusions
 
 - Speedrun.com leaderboards and speedrun VODs: excluded from behavioral training by project decision because restart/seed-fishing and speed optimization conflict with robust poor-run completion.
@@ -201,7 +245,7 @@ A full recording ending in a loss is still a complete uninterrupted **failed run
 
 ## 9. Current status
 
-- Source discovery is in progress; the registry now has 40 Isaac Streaking player leads plus 15 individual videos/playlists, including fresh-save unlock episodes and a separate Team Hitless specialist subset.
+- Source discovery is in progress; the registry now has 40 Isaac Streaking player leads plus 28 video, guide, segment and archive candidates, including fresh-save progression and a separate Team Hitless specialist subset.
 - The notebook now has 28 cells: category-first wiki crawling, a licensed Isaac Codex import for 719 collectible and 188 trinket summaries, and a separate knowledge-source registry. It includes 15 video/playlist candidates.
 - The Colab notebook has **not** yet been executed to fetch the wiki corpus or Isaac Codex JSON. The VODs have **not** been downloaded, licensed, reviewed or annotated.
 - No model has been trained from these sources. Do not start model training until the wiki export has been quality-checked and the VOD permissions/reviews/annotations are in place.
