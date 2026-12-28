@@ -19,6 +19,12 @@ pub struct PocketItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CollectibleCount {
+    pub id: i32,
+    pub count: i32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayerSnapshot {
     pub ptr: u32,
@@ -31,6 +37,7 @@ pub struct PlayerSnapshot {
     pub actives: Vec<Option<ActiveItem>>,
     pub pockets: Vec<Option<PocketItem>>,
     pub trinkets: [i32; 2],
+    pub collectible_counts: Vec<CollectibleCount>,
     pub collectibles: i32,
 }
 
