@@ -1,17 +1,11 @@
+import { predictMovement, trainMovementPolicy, isValidMovementPolicy } from "./learning.mjs";
+
 // Closed-loop tactical controller for the live browser port.
 // It uses entity telemetry when available and visual player tracking as fallback.
 // The policy is an untrained baseline; uncertain room exits are probed, not guessed.
 export const AGENT_VERSION = 1;
 
 const ENTITY = Object.freeze({ PLAYER: 1, PROJECTILE: 9, NPC: 10, PICKUP: 5 });
-const EXIT_ORDER = Object.freeze(["up", "right", "down", "left"]);
-const EXIT_KEYS = Object.freeze({ up: "w", right: "d", down: "s", left: "a" });
-const EXIT_TARGETS = Object.freeze({
-  up: { x: 480, y: 34 },
-  right: { x: 926, y: 270 },
-  down: { x: 480, y: 506 },
-  left: { x: 34, y: 270 },
-});
 const MOVE_KEYS = new Set(["w", "a", "s", "d"]);
 const FIRE_KEYS = new Set(["up", "down", "left", "right"]);
 const MEMORY_KEY = "isaac-ai-agent-memory-v1";
@@ -42,7 +36,7 @@ function leastPenalized(keys, penalties) {
   return keys.slice().sort((a, b) => (penalties[a] ?? 0) - (penalties[b] ?? 0))[0];
 }
 
-export function planAgentAction(state, mission, memory = {}, navigation = {}) {
+export function planAgentAction(state, mission, memory = {}, navigation = {}, policy = null) {
   const player = state?.playerPosition;
   if (!state?.alive) return { kind: "stop", keys: [], durationMs: 0, reason: "Player is not alive." };
   if (state.paused) return { kind: "wait", keys: [], durationMs: 0, reason: "Game is paused." };
@@ -77,7 +71,10 @@ export function planAgentAction(state, mission, memory = {}, navigation = {}) {
     const dy = enemy.position.y - player.y;
     const shoot = fireKey(dx, dy);
     let movement;
-    if (enemy.distance < 105) {
+    const learnedMovement = predictMovement(policy, state);
+    if (learnedMovement && learnedMovement.confidence >= 0.30 && learnedMovement.action !== "none") {
+      movement = learnedMovement.action;
+    } else if (enemy.distance < 105) {
       movement = Math.abs(dx) > Math.abs(dy)
         ? (dx < 0 ? "d" : "a")
         : (dy < 0 ? "s" : "w");
@@ -118,18 +115,23 @@ export function planAgentAction(state, mission, memory = {}, navigation = {}) {
   }
 
   if (state.roomClear) {
-    const direction = EXIT_ORDER[((navigation.exitIndex ?? 0) % EXIT_ORDER.length + EXIT_ORDER.length) % EXIT_ORDER.length];
-    const target = EXIT_TARGETS[direction];
-    const dx = target.x - player.x;
-    const dy = target.y - player.y;
-    const key = moveKey(dx, dy) ?? EXIT_KEYS[direction];
+    const learnedMovement = predictMovement(policy, state);
+    if (!learnedMovement) {
+      return {
+        kind: "await-demonstration",
+        keys: [],
+        durationMs: 0,
+        reason: "No trained movement policy is available; collect human demonstrations before autonomous exploration.",
+        missionGoal: mission?.goal ?? null,
+      };
+    }
     return {
       kind: "explore",
-      keys: [key],
-      durationMs: 170,
-      reason: "Probe the next cardinal exit; switch direction if the player stops progressing.",
-      target,
-      exitDirection: direction,
+      keys: learnedMovement.action === "none" ? [] : [learnedMovement.action],
+      durationMs: learnedMovement.action === "none" ? 0 : 170,
+      reason: "Choose movement from the behavior-cloned policy trained on human gameplay.",
+      policyConfidence: learnedMovement.confidence,
+      policyScores: learnedMovement.scores,
     };
   }
 
@@ -168,16 +170,19 @@ export function createAgentController(runtime, win = window, defaults = {}) {
   const intervalMs = Math.max(180, Math.min(1200, Number(defaults.intervalMs) || 420));
   const actionDurationMax = Math.max(80, Math.min(220, Number(defaults.actionDurationMax) || 190));
   const memory = loadMemory(win);
+  if (!defaults.policy) {
+    try {
+      const savedPolicy = JSON.parse(win.localStorage?.getItem("isaac-ai-movement-policy-v1") ?? "null");
+      if (isValidMovementPolicy(savedPolicy)) defaults.policy = savedPolicy;
+    } catch { /* no saved model */ }
+  }
   let mission = null;
   let running = false;
   let timer = null;
   let busy = false;
   let lastDamageCooldown = null;
   let previousAction = null;
-  let previousPosition = null;
-  let stuckTicks = 0;
-  let exitIndex = 0;
-  let previousNearExit = false;
+  let policy = isValidMovementPolicy(defaults.policy) ? defaults.policy : null;
   let lastDecision = null;
   let lastError = null;
   let status = "idle";
@@ -249,36 +254,6 @@ export function createAgentController(runtime, win = window, defaults = {}) {
     saveMemory(win, memory);
   }
 
-  function updateNavigation(position) {
-    if (!position || !previousPosition) {
-      previousPosition = position;
-      return;
-    }
-    const moved = distance(position, previousPosition);
-    const nearExit = position.x < 65 || position.x > 895 || position.y < 65 || position.y > 475;
-    if (previousNearExit && !nearExit && distance(position, { x: 480, y: 270 }) < 190) {
-      const previousExit = EXIT_ORDER[exitIndex];
-      exitIndex = (exitIndex + 1) % EXIT_ORDER.length;
-      stuckTicks = 0;
-      record({
-        action: "room-transition",
-        enteredFrom: previousExit,
-        nextExit: EXIT_ORDER[exitIndex],
-        outcome: "rotate-exploration-direction",
-      });
-    } else if (moved < 5) {
-      stuckTicks += 1;
-    } else {
-      stuckTicks = 0;
-    }
-    if (stuckTicks >= 4) {
-      exitIndex = (exitIndex + 1) % EXIT_ORDER.length;
-      stuckTicks = 0;
-      record({ action: "exit-probe", direction: EXIT_ORDER[exitIndex], outcome: "previous-direction-blocked" });
-    }
-    previousNearExit = nearExit;
-    previousPosition = position;
-  }
 
   async function observe() {
     const state = runtime.read();
@@ -343,8 +318,7 @@ export function createAgentController(runtime, win = window, defaults = {}) {
         return { ok: true, status, state };
       }
 
-      updateNavigation(state.playerPosition);
-      const decision = planAgentAction(state, mission, memory, { exitIndex });
+      const decision = planAgentAction(state, mission, memory, {}, policy);
       updateExperience(state, decision);
       lastDecision = decision;
       ticks += 1;
@@ -396,8 +370,8 @@ export function createAgentController(runtime, win = window, defaults = {}) {
       status,
       mission,
       version: AGENT_VERSION,
+      policy: policy ? { trained: true, training: policy.training ?? null } : { trained: false },
       ticks,
-      exitDirection: EXIT_ORDER[exitIndex],
       lastDecision,
       lastError,
       memory: {
@@ -416,5 +390,19 @@ export function createAgentController(runtime, win = window, defaults = {}) {
     step,
     status: currentStatus,
     history: () => memory.records.slice(),
+    train(demonstrations, options = {}) {
+      const samples = Array.isArray(demonstrations) ? demonstrations : demonstrations?.samples;
+      const result = trainMovementPolicy(samples, options);
+      if (!result.ok) return result;
+      policy = result.policy;
+      try { win.localStorage?.setItem("isaac-ai-movement-policy-v1", JSON.stringify(policy)); } catch { /* storage can be disabled */ }
+      return { ok: true, policy: { ...policy, weights: undefined } };
+    },
+    loadPolicy(nextPolicy) {
+      if (!isValidMovementPolicy(nextPolicy)) return { ok: false, reason: "Invalid movement policy schema." };
+      policy = nextPolicy;
+      try { win.localStorage?.setItem("isaac-ai-movement-policy-v1", JSON.stringify(policy)); } catch { /* storage can be disabled */ }
+      return { ok: true, trained: true };
+    },
   };
 }
