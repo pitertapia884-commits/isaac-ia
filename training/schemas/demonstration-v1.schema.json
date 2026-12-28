@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pitertapia884-commits/isaac-ia/blob/main/training/schemas/demonstration-v1.schema.json",
+  "title": "ISAAC AI Demonstration Sample",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "sample_id",
+    "source",
+    "observation",
+    "action",
+    "annotation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "isaac-demonstration-v1"
+    },
+    "sample_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "speedrun_video",
+            "user_gameplay",
+            "agent_run"
+          ]
+        },
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "video_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "video_start_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "video_end_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "game_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "character": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_status": {
+          "enum": [
+            "not_checked",
+            "allowed",
+            "restricted",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": [
+        "timestamp_seconds"
+      ],
+      "properties": {
+        "frame_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "game_state": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "timestamp_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "properties": {
+        "movement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "up",
+            "down",
+            "left",
+            "right",
+            null
+          ]
+        },
+        "firing": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "up",
+            "down",
+            "left",
+            "right",
+            null
+          ]
+        },
+        "bomb": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "active_item": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "source": {
+          "enum": [
+            "ground_truth",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "outcome": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "damage_taken": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "resource_change": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "room_transition": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "run_result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "required": [
+        "verified"
+      ],
+      "properties": {
+        "annotator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
