@@ -4,6 +4,7 @@
 import { readRunSnapshot } from "./telemetry.js";
 import { analyzeImageData } from "./vision.mjs";
 import { createAgentController } from "./agent.mjs";
+import { createDemonstrationRecorder } from "./learning.mjs";
 
 const INPUT_SOURCE = "isaac-ai";
 const ALLOWED_KEYS = new Set([
@@ -15,6 +16,7 @@ export function createBrowserRuntime(win = window) {
   let destroyed = false;
   let lastInputAt = 0;
   const agents = new Set();
+  const demonstrationRecorder = createDemonstrationRecorder({ read }, win);
 
   function read() {
     if (destroyed) throw new Error("ISAAC AI browser runtime is stopped");
@@ -296,6 +298,7 @@ export function createBrowserRuntime(win = window) {
     release,
     releaseAll,
     tap,
+    demonstrations: demonstrationRecorder,
     createAgent(options = {}) {
       if (destroyed) throw new Error("ISAAC AI browser runtime is stopped");
       const agent = createAgentController(api, win, options);
