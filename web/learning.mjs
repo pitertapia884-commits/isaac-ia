@@ -120,7 +120,11 @@ export function createDemonstrationRecorder(runtime, win = window, options = {})
   let active = false;
   let timer = null;
   const held = new Set();
-  const samples = [];
+  let samples = [];
+  try {
+    const saved = JSON.parse(win.localStorage?.getItem(DEMONSTRATION_KEY) ?? "null");
+    if (Array.isArray(saved?.samples)) samples = saved.samples.slice(-10000);
+  } catch { /* start with an empty demonstration set */ }
   const keyMap = new Map([["w", "w"], ["a", "a"], ["s", "s"], ["d", "d"],
     ["arrowup", "w"], ["arrowleft", "a"], ["arrowdown", "s"], ["arrowright", "d"]]);
 
@@ -163,6 +167,7 @@ export function createDemonstrationRecorder(runtime, win = window, options = {})
     };
     samples.push(record);
     if (samples.length > 10000) samples.shift();
+    try { win.localStorage?.setItem(DEMONSTRATION_KEY, JSON.stringify({ schemaVersion: DEMONSTRATION_SCHEMA_VERSION, samples })); } catch { /* storage can be disabled */ }
     return record;
   }
 
