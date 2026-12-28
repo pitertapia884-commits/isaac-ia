@@ -1,8 +1,7 @@
 // Lightweight, dependency-free visual feature extraction for Isaac frames.
-// This is deliberately class-agnostic: it emits candidate regions, not guessed
-// labels such as "enemy" or "pickup". A trained classifier can consume the
-// same normalized features later.
-export const VISION_VERSION = 1;
+// Candidate regions carry geometry and color descriptors for later labeling and
+// classifier training. This module deliberately does not guess semantic classes.
+export const VISION_VERSION = 2;
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -75,13 +74,16 @@ export function analyzeImageData(imageData, {
     const queue = [seed];
     visited[seed] = 1;
     let minX = cols, minY = rowCount, maxX = -1, maxY = -1;
-    let sumR = 0, sumG = 0, sumB = 0, sumContrast = 0;
+    let sumR = 0, sumG = 0, sumB = 0, sumLuma = 0, sumContrast = 0;
+    let sumR2 = 0, sumG2 = 0, sumB2 = 0;
     for (let q = 0; q < queue.length; q += 1) {
       const index = queue[q];
       const cell = cells[index];
       minX = Math.min(minX, cell.x); minY = Math.min(minY, cell.y);
       maxX = Math.max(maxX, cell.x); maxY = Math.max(maxY, cell.y);
       sumR += cell.r; sumG += cell.g; sumB += cell.b;
+      sumR2 += cell.r * cell.r; sumG2 += cell.g * cell.g; sumB2 += cell.b * cell.b;
+      sumLuma += cell.luma;
       sumContrast += contrast[index];
       const x = cell.x, y = cell.y;
       const neighbours = [
@@ -99,25 +101,41 @@ export function analyzeImageData(imageData, {
     }
     if (queue.length < minRegionCells) continue;
     const n = queue.length;
+    const boxWidth = maxX - minX + 1;
+    const boxHeight = maxY - minY + 1;
+    const meanR = sumR / n, meanG = sumG / n, meanB = sumB / n;
+    const variance = (sum, sumSquares) => Math.max(0, sumSquares / n - (sum / n) ** 2);
     regions.push({
       id: regions.length,
       label: "unknown",
       confidence: null,
       cells: n,
+      geometry: {
+        area: Number((n / (cols * rowCount)).toFixed(6)),
+        aspectRatio: Number((boxWidth / boxHeight).toFixed(4)),
+        fillRatio: Number((n / (boxWidth * boxHeight)).toFixed(4)),
+        boxCells: { width: boxWidth, height: boxHeight },
+      },
       bounds: {
         x: minX / cols, y: minY / rowCount,
-        width: (maxX - minX + 1) / cols,
-        height: (maxY - minY + 1) / rowCount,
+        width: boxWidth / cols,
+        height: boxHeight / rowCount,
       },
       center: {
         x: (minX + maxX + 1) / (2 * cols),
         y: (minY + maxY + 1) / (2 * rowCount),
       },
       meanColor: {
-        r: Math.round(sumR / n),
-        g: Math.round(sumG / n),
-        b: Math.round(sumB / n),
+        r: Math.round(meanR),
+        g: Math.round(meanG),
+        b: Math.round(meanB),
       },
+      colorVariance: {
+        r: Number(variance(sumR, sumR2).toFixed(2)),
+        g: Number(variance(sumG, sumG2).toFixed(2)),
+        b: Number(variance(sumB, sumB2).toFixed(2)),
+      },
+      meanLuminance: Number((sumLuma / n).toFixed(2)),
       meanContrast: Number((sumContrast / n).toFixed(2)),
     });
   }
@@ -134,6 +152,6 @@ export function analyzeImageData(imageData, {
     grid: { columns: cols, rows: rowCount, rgb: colorGrid },
     candidates: regions,
     semanticStatus: "unclassified",
-    note: "Candidate regions are visual features only; no enemy, player, door, projectile, or pickup labels are inferred.",
+    note: "Candidate regions include normalized geometry and color descriptors; semantic labels remain unknown until supported by labeled examples or a validated detector.",
   };
 }
