@@ -48,8 +48,8 @@ def main() -> None:
             ) from exc
         parsed_code_cells += 1
 
-    assert parsed_code_cells >= 8, "Unexpectedly few executable cells"
-    assert len(cells) >= 24, "Expected source registry and wiki ingestion cells"
+    assert parsed_code_cells >= 12, "Unexpectedly few executable cells"
+    assert len(cells) >= 28, "Expected expanded source, wiki and open-data ingestion cells"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
@@ -62,11 +62,32 @@ def main() -> None:
         and isinstance(node.func.value, ast.Name)
         and node.func.value.id == "video_candidates"
     ]
-    video_candidate_count = len(video_rows) + len(video_appends)
+    video_extends = [
+        node for node in ast.walk(registry)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "extend"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "video_candidates"
+        and node.args
+        and isinstance(node.args[0], ast.List)
+    ]
+    appended_count = sum(len(node.args[0].elts) for node in video_extends)
+    video_candidate_count = len(video_rows) + len(video_appends) + appended_count
     assert len(player_rows) == 40, f"Expected 40 discovery leads, got {len(player_rows)}"
-    assert video_candidate_count == 8, (
-        f"Expected 8 video/playlist candidates, got {video_candidate_count}"
+    assert video_candidate_count == 15, (
+        f"Expected 15 video/playlist candidates, got {video_candidate_count}"
     )
+
+    codex_code = source_text(cells[25])
+    assert "https://isaaccodex.com/open-data/en.json" in codex_code
+    assert "CC-BY-SA-4.0" in codex_code
+    assert "wiki_revision_id" in codex_code
+    assert "target_build_verified': False" in codex_code
+
+    knowledge_code = source_text(cells[27])
+    assert "IsaacGuru Repentance+ Challenges" in knowledge_code
+    assert "Team Hitless" in knowledge_code
 
     wiki_code = source_text(cells[22])
     assert "MAX_WIKI_PAGES = 3000" in wiki_code
@@ -78,7 +99,9 @@ def main() -> None:
 
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
-        "40 player leads; 8 individual source candidates; category-first wiki crawl."
+        "40 player leads; 15 video/playlist candidates; category-first wiki crawl; "
+        "licensed Isaac Codex JSON ingestion."
+
     )
 
 
