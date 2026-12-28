@@ -2,8 +2,8 @@ import { predictMovement, trainMovementPolicy, isValidMovementPolicy } from "./l
 
 // Closed-loop tactical controller for the live browser port.
 // It uses entity telemetry when available and visual player tracking as fallback.
-// The policy is an untrained baseline; uncertain room exits are probed, not guessed.
-export const AGENT_VERSION = 1;
+// Movement is learned from human demonstrations; tactical safety rules remain provisional.
+export const AGENT_VERSION = 2;
 
 const ENTITY = Object.freeze({ PLAYER: 1, PROJECTILE: 9, NPC: 10, PICKUP: 5 });
 const MOVE_KEYS = new Set(["w", "a", "s", "d"]);
