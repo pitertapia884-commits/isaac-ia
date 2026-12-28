@@ -257,9 +257,15 @@ export function createAgentController(runtime, win = window, defaults = {}) {
     const moved = distance(position, previousPosition);
     const nearExit = position.x < 65 || position.x > 895 || position.y < 65 || position.y > 475;
     if (previousNearExit && !nearExit && distance(position, { x: 480, y: 270 }) < 190) {
-      exitIndex = 0;
+      const previousExit = EXIT_ORDER[exitIndex];
+      exitIndex = (exitIndex + 1) % EXIT_ORDER.length;
       stuckTicks = 0;
-      record({ action: "room-transition", outcome: "position-reset-near-room-center" });
+      record({
+        action: "room-transition",
+        enteredFrom: previousExit,
+        nextExit: EXIT_ORDER[exitIndex],
+        outcome: "rotate-exploration-direction",
+      });
     } else if (moved < 5) {
       stuckTicks += 1;
     } else {
