@@ -56,7 +56,10 @@ pub fn snapshot_to_observation(snapshot: &RunSnapshot, character: &str) -> GameO
                 })
             })
             .collect();
-        let has_enemy = snapshot.entities.iter().any(|entity| entity.entity_type == 10);
+        let has_enemy = snapshot
+            .entities
+            .iter()
+            .any(|entity| entity.entity_type == 10);
         Some(RoomObservation {
             clear: Some(!has_enemy),
             boss_room: false,
