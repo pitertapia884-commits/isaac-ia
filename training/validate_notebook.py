@@ -65,8 +65,8 @@ def main() -> None:
 
     training_code = source_text(cells[35])
     for required in (
-        "# CELL VERSION: v2",
-        'print("Cell 35 version: v2")',
+        "# CELL VERSION: v3",
+        'print("Cell 35 version: v3")',
         "professional-gameplay-annotation-queue.csv",
         "reviewed_sources.csv",
         "license_status",
