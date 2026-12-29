@@ -160,9 +160,7 @@ impl WorldKnowledgeBase {
     pub fn verified_stages(&self) -> Vec<&StageRecord> {
         self.stages
             .iter()
-            .filter(|stage| {
-                stage.target_build_verified && stage.verification_status == "verified"
-            })
+            .filter(|stage| stage.target_build_verified && stage.verification_status == "verified")
             .collect()
     }
 }
