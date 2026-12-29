@@ -82,8 +82,10 @@ After the game is already in a live, unpaused run, create an agent and give it a
 
 ```js
 const agent = window.isaacAI.createAgent({ intervalMs: 420 });
-agent.start({ character: "???", goal: "mega_satan" });
+agent.start({ character: "Isaac", goal: "mom" });
 ```
+
+**Current limitation:** `mission.goal` is stored for tracking, but route-specific planning (for example, Mega Satan requirements) is not implemented yet. Use a simple goal for the first live smoke test.
 
 Inspect its current decision and learned experience counters:
 
