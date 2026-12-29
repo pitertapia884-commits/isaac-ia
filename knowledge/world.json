@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "targetBuild": "Repentance+ 1.9.7.22",
+  "sourceSnapshot": "Initial empty runtime catalog. Populate only from independently reviewed floor, room and level-generation candidates.",
+  "stages": [],
+  "roomTypes": [],
+  "generationRules": []
+}
