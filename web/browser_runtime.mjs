@@ -25,9 +25,11 @@ export function createBrowserRuntime(win = window) {
     const snapshot = readRunSnapshot(guest);
     if (!snapshot) return { ok: false, reason: "game snapshot unavailable" };
     const player = snapshot.players[0] ?? null;
+    const canvas = findGameCanvas();
     return {
       ok: true,
       frame: snapshot.frame,
+      viewport: canvas ? { width: Number(canvas.width), height: Number(canvas.height) } : null,
       paused: snapshot.pause !== 0,
       playerAlive: player ? !player.dead : false,
       playerCount: snapshot.players.length,
