@@ -258,7 +258,7 @@ def main() -> None:
 
     independent_review_code = source_text(cells[33])
     for required in (
-        "# CELL VERSION: v2",
+        "# CELL VERSION: v1",
         "isaac_codex_historical_independent_review_queue.csv",
         "isaac_codex_historical_independent_event_queue.csv",
         "isaac_codex_historical_independent_review_manifest.json",
