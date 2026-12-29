@@ -16,7 +16,7 @@ The order is deliberate: **build the playable agent first, train it afterwards**
 - Browser telemetry reader now exposes live entity type/variant/subtype and screen positions from the port's recovered render layout; the Rust telemetry contract and bridge map players, NPC enemies, projectiles, and pickups into normalized observations.
 - Browser runtime adapter exposes verified read-only snapshots, the port's native keyboard injection API, and asynchronous PNG capture through the canvas video stream to avoid black WebGL drawing-buffer exports; input is opt-in, time-bounded, and released on blur/tab hiding.
 
-The browser controller is being converted from a hand-written movement baseline into a learnable agent. It retains provisional tactical rules for immediate combat and projectile avoidance, but room exploration no longer follows a hard-coded cardinal sequence. Without a trained movement policy it waits instead of pretending a scripted route is intelligence. Human movement demonstrations can be recorded from live play and used to train a behavior-cloning policy; the policy is stored separately from the runtime and can later be replaced by a model trained in Colab.
+The browser controller starts with an untrained autonomous baseline: projectile avoidance, target selection, item pickup, and geometry-based room-exit navigation. It estimates the nearest edge exit from the player's screen position, remembers exits that produce no movement, and tries another route rather than waiting for a model or following a fixed cardinal cycle. This is a functional heuristic baseline, not a trained policy or proof of a full-run win. A learned policy is optional and can later improve movement after its observation features and training labels are made compatible.
 
 ### Browser integration smoke test
 
@@ -100,23 +100,23 @@ agent.stop()
 
 The agent does not start itself when the runtime is installed. It requires an explicit `start()` call. It stops on player death, blocks inputs while the tab is hidden or the game is paused, and releases keys after each bounded action. `window.isaacAI.stop()` also stops all agents created by that runtime.
 
-The live entity reader uses the port's recovered render layout: Game+0x125c entity array, Game+0x1264 entity count, camera base at +0x1204/+0x1208, and Entity+0x28/+0x2c/+0x30/+0x33c for type, variant, subtype, and world position. Entity count is bounded before reading. Screen coordinates are world coordinates minus the camera base. The reader reports its status and preserves unknown values rather than guessing.
+The live entity reader uses the port's recovered render layout: Game+0x125c entity array, Game+0x1264 entity count, camera base at +0x1204/+0x1208, and Entity+0x28/+0x2c/+0x30/+0x33c for type, variant, subtype, and world position. Entity count is bounded before reading. Screen coordinates are world coordinates minus the camera base. The reader reports its status and preserves unknown values rather than guessing. The browser adapter also reports the native game-canvas dimensions so the baseline navigator can estimate room-edge exit locations; this is geometric navigation, not semantic door recognition.
 
 The tactical layer recognizes entity types 1 (player), 5 (pickup), 9 (projectile), and 10 (NPC). Projectile evasion and basic combat remain provisional safety behaviors. Exploration decisions come from a behavior-cloned movement policy, not a north/east/south/west loop. The current learner is a lightweight linear softmax classifier trained by supervised learning from human state/action demonstrations; it is a first learning pipeline, not deep reinforcement learning and not proof of full-run competence.
 
 ### Train from professional gameplay VODs
 
-The behavioral dataset is built from complete professional gameplay VODs, not from the user's own runs. The Colab notebook maintains a candidate source registry and a timestamped annotation queue. A movement sample is eligible only when it has:
+Professional VODs are a candidate source for human-reviewed strategic annotations. Ordinary video does not reveal internal game telemetry or the player's actual keyboard input. Therefore a VOD alone cannot supply the live agent's 14-value telemetry vector or ground-truth WASD labels. Do not fabricate those values from a video. The Colab notebook maintains a candidate source registry and a timestamped review queue. A future movement sample is eligible only when it has:
 - a verified source/run identity and timestamp;
 - the exact target build, Repentance+ 1.9.7.22;
 - a full, uninterrupted run and explicit permission for dataset/model-training reuse;
-- a 14-feature state vector extracted from the VOD;
+- a 14-feature state vector produced by a documented extractor compatible with the runtime;
 - a movement label marked `ground_truth` or `inferred`, with confidence at least 0.70;
 - verified annotation status.
 
-Video-derived movement is an inference from visible motion, not a recovered keyboard input. It must remain labeled `inferred`. The training cell refuses unlicensed, unknown-build, interrupted, unverified, or low-confidence rows. It preserves runs ending in losses or deaths; it does not train only on wins.
+Video-derived movement is an inference from visible motion, not a recovered keyboard input. It must remain labeled `inferred`. The current runtime features depend on player/enemy/projectile/pickup telemetry that ordinary VOD frames do not expose. Until a visual state encoder matching those runtime features is implemented and validated, professional VODs may inform strategic review but cannot train the current movement classifier. The training cell must refuse unlicensed, unknown-build, interrupted, unverified, low-confidence, or feature-incompatible rows. It preserves runs ending in losses or deaths; it does not train only on wins.
 
-The final Colab code cell (cell 35, `CELL VERSION: v2`) trains a softmax behavior-cloning movement policy from `annotations/professional-gameplay-annotation-queue.csv` and `sources/reviewed_sources.csv`. It requires at least 100 eligible annotations across 3 distinct runs, splits by whole run to prevent frame leakage, reports train/validation/test metrics, and exports `isaac_professional_vod_movement_policy.json` plus metrics. It does not require the user to record or play demonstration sessions.
+The final Colab code cell (cell 35, `CELL VERSION: v3`) is a diagnostic training gate. It requires at least 100 eligible annotations across 3 distinct runs, splits by whole run to prevent frame leakage, reports train/validation/test metrics, and exports `isaac_professional_vod_movement_policy.json` only when all provenance and feature-compatibility requirements pass. At present, no authorized VODs or feature-compatible movement annotations have been approved, so no model has been trained. The user is not required to record or play demonstration sessions.
 
 The exported policy can be loaded by the live agent with `agent.loadPolicy(policy)`. This is the first supervised movement model, not reinforcement learning or the complete strategic agent.
 ## Architecture and build order
@@ -152,5 +152,5 @@ Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). The
 - Player position and common combat entities now come from the port's recovered entity list, with the visual player candidate retained as a fallback. Door entities are not yet exposed; the controller probes exits instead of claiming to know which doors are open.
 - Health units, room map, boss-route requirements, enemy health/behavior, and exact pickup values remain unknown. Damage cooldown is only a damage signal, not a health measurement.
 - The browser controller can act, but has not yet been validated across a complete run or all room types. Mission goals are stored but route-specific strategic planning is incomplete.
-- The current movement learner is a small supervised linear policy. It is not a deep neural network or reinforcement learning; tactical combat decisions still include hand-written provisional rules.
+- The optional movement learner is a small supervised linear policy. It is not a deep neural network or reinforcement learning; it is not required to start the baseline agent. Tactical combat decisions still include hand-written provisional rules.
 - The item dataset remains six pilot records, not the complete Repentance+ encyclopedia. Professional VOD discovery and annotation infrastructure exist; eligible VOD annotations and a trained model are still pending.
