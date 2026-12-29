@@ -277,3 +277,37 @@ IsaacGuru's [About page](https://isaacguru.com/about) states that the current It
 - Changelog: https://isaacguru.com/changelog
 - Reuse boundary: no bulk-reuse permission was confirmed. Use manual lookup only; do not scrape or bulk-copy the site.
 - The new Colab cell 34 builds a 71-object / 149-event review packet with blank evidence fields and pending verdicts. It does not fetch IsaacGuru content. Reviewers must record the observed target-build effect, a short evidence excerpt, and the exact page URL. Any unresolved disagreement stays ambiguous.
+
+
+## New-current-build VOD discovery — 2026-12-28
+
+The notebook's source registry now includes two current-build discovery leads and one direct video link. All entries remain `candidate_only`, with `license_status=not_checked`.
+
+### Isaac Heonyoung — 2026-12-26
+
+- [YouTube VOD](https://www.youtube.com/watch?v=Jgxkt57Lm-k)
+- Title: “🔥생] 아이작 리펜턴스+ 1.9.7.22 공식 패치 기념 에덴런” (Eden run celebrating the official 1.9.7.22 patch).
+- Channel: [아이작 오헌영](https://www.youtube.com/@iwt2hw), described as an Isaac-focused channel. Its own description reports 30,946 hours of play as of 2026-07-31; this is self-reported experience, not an independent rank.
+- What is evidenced: title, creator, publication date, target build stated in title.
+- What remains unknown: whether the recording is one full uninterrupted run, outcome, visible in-game build, active mods, and reuse rights. Do not mark approved until these are checked.
+
+### chewy4u — Eden streak candidates
+
+- [YouTube upload candidate](https://www.youtube.com/watch?v=3JPOPo12lbw), title “eden streak 533+ | pb: 4822”, published 2026-12-26.
+- [Creator channel](https://www.youtube.com/@chewy4u); [Twitch profile](https://www.twitch.tv/chewy4u).
+- The [Isaac Streaking Eden–Chest board](https://www.isaacstreaking.com/leaderboards/eden) lists a creator high streak of 4,822. This is evidence for finding a high-skill creator; it does not prove the individual video's quality or exact build.
+- A 2026-12-26 Twitch broadcast is also listed in external archive indexes, but it is not yet proven to be the same recording as the YouTube upload. Its game category appears as Repentance, not a verified Repentance+ build.
+- What remains unknown: whether the YouTube upload is a complete VOD, run boundaries, continuity, outcome, exact build, mods and reuse rights.
+
+### Why Isaac Streaking is a useful discovery index
+
+The official [rules page](https://www.isaacstreaking.com/about) states that runs must be live-streamed with VODs enabled, played on Hard with a fully unlocked save, use the latest game version, and avoid gameplay-changing mods. This gives useful provenance signals and explains why streak runs include adverse outcomes. However, the page identifies the game as Repentance; check actual footage for the required Repentance+ 1.9.7.22 build.
+
+### Rights and technical limits
+
+- [YouTube third-party training policy](https://support.google.com/youtube/answer/15509945): the setting is off by default; all applicable rights holders must allow training; unauthorized downloads and scraping are prohibited. A local hobby model is not automatically an approved third-party YouTube training partner.
+- [Twitch Terms of Service](https://www.twitch.tv/p/en/terms-of-service/): its current service license does not authorize data-mining, robots, or downloading except where Twitch expressly allows it or prior written permission applies.
+- Creator permission may not cover underlying game footage, licensed music, overlays, or other third-party material. The project must confirm which rights are actually controlled and use an acquisition method consistent with platform terms.
+- Ordinary video frames cannot reveal the current runtime's hidden entity IDs, coordinates, internal player/resource state, or actual keyboard events. Cell 35 v4 refuses to pretend otherwise. A separate image/sequence model or permissioned paired telemetry stream is required before VOD footage can supply the runtime policy's training features.
+
+No VOD is approved or downloaded, no training labels have been produced, and no model has been trained.
