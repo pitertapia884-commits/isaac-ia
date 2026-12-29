@@ -49,7 +49,34 @@ def main() -> None:
         parsed_code_cells += 1
 
     assert parsed_code_cells >= 13, "Unexpectedly few executable cells"
-    assert len(cells) >= 34, "Expected source, wiki, open-data, ID-join, export-audit, target-build queue, historical-marker profile and independent-review packet cells"
+
+    training_code = source_text(cells[35])
+    for required in (
+        "# CELL VERSION: v1",
+        'print("Cell 35 version: v1")',
+        'dataset.get("schemaVersion") != 2',
+        '"sessionId"',
+        "at least 100",
+        "at least 3 distinct recording sessions",
+        "train_groups",
+        "val_groups",
+        "test_groups",
+        "session_grouped_behavior_cloning_softmax_regression",
+        "isaac_movement_policy.json",
+        "test_metrics",
+    ):
+        assert required in training_code, f"Missing first-training pipeline feature: {required}"
+
+    learning_module = (ROOT / "web" / "learning.mjs").read_text(encoding="utf-8")
+    for required in (
+        "DEMONSTRATION_SCHEMA_VERSION = 2",
+        "isaac-ai-demonstrations-v2",
+        'held.size === 0 ? "none"',
+        "sessionId: activeSessionId",
+        '"legacy-unsegmented"',
+    ):
+        assert required in learning_module, f"Missing version-2 demonstration feature: {required}"
+    assert len(cells) >= 36, "Expected source, wiki, open-data, ID-join, review, historical-marker, independent-review and first training cells"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
