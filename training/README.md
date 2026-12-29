@@ -182,3 +182,10 @@ The project now has a separate enemy/boss knowledge stream. Colab cell **36 v2**
 ## Notebook validator correction — 2026-12-28
 
 The professional VOD annotation contract is cell 9 / notebook index 8 and correctly remains v1. The static validator had a stale v2 assertion, causing CI to fail even though the cell was unchanged. The validator now expects v1 and checks the new v3 enemy/boss collector plus the new v1 floor/room collector.
+
+
+## Training readiness diagnosis — 2026-12-28
+
+The first professional VOD training attempt correctly stopped with zero eligible annotations. This is not a model or Colab runtime defect: cell 7 initializes `reviewed_sources.csv` as an empty review table, and cell 9 initializes `professional-gameplay-annotation-queue.csv` as an empty annotation template. Cell 5's candidate registry is a discovery list only; its entries have not been approved for training. The training cell cannot turn candidate VODs into verified labels by itself.
+
+Cell 35 **v3** now prints candidate-source count, reviewed-source count, approved-source count, annotation-row count, and rejection reasons before stopping. It explicitly identifies an empty annotation template and does not silently train on synthetic or personal demonstrations. To start training, the pipeline still needs professionally sourced full-run VODs with documented permission, verified target build/continuity, and at least 100 timestamped annotations across at least 3 distinct runs.
