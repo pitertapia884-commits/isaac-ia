@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "targetBuild": "Repentance+ 1.9.7.22",
+  "sourceSnapshot": "Initial runtime schema. Populate from the Colab enemy/boss candidate export; do not mark facts verified automatically.",
+  "entities": []
+}
