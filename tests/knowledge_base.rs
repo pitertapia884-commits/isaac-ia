@@ -66,7 +66,7 @@ fn enemy_catalog_rejects_unverified_facts_marked_as_target_build_verified() {
             "entityKey":"test-boss","name":"Test Boss","category":"boss",
             "gameEntityId":null,"variants":[],"behaviorSummary":"Moves",
             "movementPatterns":[],"attackPatterns":[],"phases":[],
-            "vulnerabilities":[],"resistances":[],
+            ,
             "sources":[{"name":"Wiki","url":"https://example.com/boss","revisionId":"1","license":"CC BY-SA 4.0","scope":"test"}],
             "verificationStatus":"pending","targetBuildVerified":true
         }]
