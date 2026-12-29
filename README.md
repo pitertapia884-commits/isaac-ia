@@ -106,35 +106,43 @@ The tactical layer recognizes entity types 1 (player), 5 (pickup), 9 (projectile
 
 ### Teach the movement policy with human gameplay
 
-The recorder observes your real WASD movement keys (arrow keys are firing controls in this port) and pairs them with the current verified player/entity state. It does not send inputs or control the game. Start it while playing normally:
+The recorder observes real WASD movement (arrow keys fire in this port) and pairs it with verified player/entity state. It records `none` when no movement key is held, and groups samples by recording session so Colab can split whole sessions without adjacent-frame leakage. It does not control the game. Start it while playing normally:
 
 ```js
 window.isaacAI.demonstrations.start()
 ```
 
-Stop recording after demonstrating several different situations:
+Stop a recording session and inspect its count:
 
 ```js
 window.isaacAI.demonstrations.stop()
 window.isaacAI.demonstrations.status()
 ```
 
-Train the behavior-cloning baseline from the captured demonstrations:
-
-```js
-const dataset = window.isaacAI.demonstrations.exportDataset();
-const agent = window.isaacAI.createAgent();
-agent.train(dataset, { epochs: 100, learningRate: 0.08 });
-agent.status()
-```
-
-The learned policy is persisted in browser local storage and loaded by new agents. Export the dataset for later training/evaluation in Google Colab:
+Repeat this across several varied sessions, then export the version-2 dataset:
 
 ```js
 window.isaacAI.demonstrations.download()
 ```
 
-The first feature vector represents player position, nearest enemy/projectile/pickup relative positions and distances, room-clear state, and pause state. The model predicts one of four movement directions or no movement. The initial training method is supervised behavior cloning; it does not yet learn from rewards or damage. Demonstrations must cover varied situations and be kept separate from evaluation runs. A policy trained on a tiny or repetitive sample will simply imitate that limited sample.
+Upload `isaac-human-demonstrations.json` to the new final training cell in Google Colab (cell 35). That cell validates the feature/action contract, requires at least 100 real samples from 3 distinct sessions, creates session-grouped train/validation/test sets, trains a softmax behavior-cloning policy, reports held-out metrics, and exports `isaac_movement_policy.json`. No synthetic labels are generated.
+
+To install the exported policy in Firefox, run this in the game tab's Developer Console and select the downloaded JSON file:
+
+```js
+const picker = document.createElement("input");
+picker.type = "file";
+picker.accept = ".json,application/json";
+picker.onchange = async () => {
+  const policy = JSON.parse(await picker.files[0].text());
+  const agent = window.isaacAI.createAgent();
+  console.log(agent.loadPolicy(policy));
+  console.log(agent.status());
+};
+picker.click();
+```
+
+The model predicts four movement directions or no movement from the 14-feature state vector. This first real training stage is supervised behavior cloning, not reinforcement learning; its held-out accuracy is a measurement, not proof of full-run competence. A small or repetitive demonstration set will imitate its limitations.
 
 ## Architecture and build order
 
