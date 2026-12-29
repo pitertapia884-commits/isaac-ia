@@ -48,7 +48,7 @@ def main() -> None:
             ) from exc
         parsed_code_cells += 1
 
-    assert parsed_code_cells >= 13, "Unexpectedly few executable cells"
+    assert parsed_code_cells >= 14, "Unexpectedly few executable cells"
 
     annotation_code = source_text(cells[8])
     for required in (
@@ -92,7 +92,22 @@ def main() -> None:
     agent_code = (ROOT / "web" / "agent.mjs").read_text(encoding="utf-8")
     assert "verified professional VOD annotations" in agent_code
     assert "No professional-VOD movement policy is installed yet" in agent_code
-    assert len(cells) >= 36, "Expected professional VOD annotation and training cells"
+    assert len(cells) >= 37, "Expected professional VOD and enemy/boss knowledge cells"
+
+    enemy_code = source_text(cells[36])
+    for required in (
+        "# CELL VERSION: v1",
+        'print("Cell 36 version: v1")',
+        "Category:Monsters",
+        "Category:Bosses",
+        "wiki_enemy_articles_raw.jsonl",
+        "enemy_boss_candidate_review.csv",
+        "enemy_boss_source_manifest.json",
+        "target_build_verified",
+        "verification_status",
+        "No facts were auto-approved",
+    ):
+        assert required in enemy_code, f"Missing enemy/boss knowledge feature: {required}"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
