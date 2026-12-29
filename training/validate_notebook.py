@@ -94,8 +94,11 @@ def main() -> None:
     assert "isaac-human-demonstrations.json" not in training_code
     assert "demonstrations.start()" not in training_code
     agent_code = (ROOT / "web" / "agent.mjs").read_text(encoding="utf-8")
-    assert "verified professional VOD annotations" in agent_code
-    assert "No professional-VOD movement policy is installed yet" in agent_code
+    assert "untrained autonomous baseline" in agent_code
+    assert "function chooseRoomExit" in agent_code
+    assert "blockedExits" in agent_code
+    assert "geometry-based room-exit navigation" in agent_code
+    assert "await-demonstration" not in agent_code
     assert len(cells) >= 38, "Expected professional VOD, enemy/boss and floor/room knowledge cells"
 
     enemy_code = source_text(cells[36])
