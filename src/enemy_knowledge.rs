@@ -90,13 +90,13 @@ impl EnemyKnowledgeBase {
             ) {
                 return Err(format!("{} has an unsupported category", entity.name));
             }
-            if let Some(id) = entity.game_entity_id.as_deref() {
-                if !ids.insert((entity.category.as_str(), id)) {
-                    return Err(format!(
-                        "duplicate enemy game ID: {}:{}",
-                        entity.category, id
-                    ));
-                }
+            if let Some(id) = entity.game_entity_id.as_deref()
+                && !ids.insert((entity.category.as_str(), id))
+            {
+                return Err(format!(
+                    "duplicate enemy game ID: {}:{}",
+                    entity.category, id
+                ));
             }
             if entity.target_build_verified && entity.verification_status != "verified" {
                 return Err(format!(
