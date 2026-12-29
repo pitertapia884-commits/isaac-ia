@@ -110,13 +110,13 @@ Professional VODs are a candidate source for human-reviewed strategic annotation
 - a verified source/run identity and timestamp;
 - the exact target build, Repentance+ 1.9.7.22;
 - a full, uninterrupted run and explicit permission for dataset/model-training reuse;
-- a 14-feature state vector produced by a documented extractor compatible with the runtime;
+- a 14-feature state vector produced by a documented `runtime_entity_telemetry_v1` extractor with feature confidence at least 0.70;
 - a movement label marked `ground_truth` or `inferred`, with confidence at least 0.70;
 - verified annotation status.
 
-Video-derived movement is an inference from visible motion, not a recovered keyboard input. It must remain labeled `inferred`. The current runtime features depend on player/enemy/projectile/pickup telemetry that ordinary VOD frames do not expose. Until a visual state encoder matching those runtime features is implemented and validated, professional VODs may inform strategic review but cannot train the current movement classifier. The training cell must refuse unlicensed, unknown-build, interrupted, unverified, low-confidence, or feature-incompatible rows. It preserves runs ending in losses or deaths; it does not train only on wins.
+Video-derived movement is an inference from visible motion, not a recovered keyboard input. It must remain labeled `inferred`. The current runtime features depend on player/enemy/projectile/pickup telemetry that ordinary VOD frames do not expose. Until a visual state encoder matching those runtime features is implemented and validated, professional VODs may inform strategic review but cannot train the current movement classifier. The training cell additionally refuses feature rows that do not declare `runtime_entity_telemetry_v1` provenance and confidence of at least 0.70. It preserves runs ending in losses or deaths; it does not train only on wins.
 
-The final Colab code cell (cell 35, `CELL VERSION: v3`) is a diagnostic training gate. It requires at least 100 eligible annotations across 3 distinct runs, splits by whole run to prevent frame leakage, reports train/validation/test metrics, and exports `isaac_professional_vod_movement_policy.json` only when all provenance and feature-compatibility requirements pass. At present, no authorized VODs or feature-compatible movement annotations have been approved, so no model has been trained. The user is not required to record or play demonstration sessions.
+The final Colab code cell (cell 35, `CELL VERSION: v4`) is a diagnostic training gate. It requires at least 100 eligible annotations across 3 distinct runs, splits by whole run to prevent frame leakage, reports train/validation/test metrics, and exports `isaac_professional_vod_movement_policy.json` only when all provenance and feature-compatibility requirements pass. At present, no authorized VODs or feature-compatible movement annotations have been approved, so no model has been trained. The user is not required to record or play demonstration sessions.
 
 The exported policy can be loaded by the live agent with `agent.loadPolicy(policy)`. This is the first supervised movement model, not reinforcement learning or the complete strategic agent.
 ## Architecture and build order
