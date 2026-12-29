@@ -24,8 +24,6 @@ pub struct EnemyRecord {
     pub movement_patterns: Vec<String>,
     pub attack_patterns: Vec<AttackPattern>,
     pub phases: Vec<BossPhase>,
-    pub vulnerabilities: Vec<String>,
-    pub resistances: Vec<String>,
     pub sources: Vec<EnemySource>,
     pub verification_status: String,
     pub target_build_verified: bool,
@@ -38,7 +36,7 @@ pub struct AttackPattern {
     pub telegraph: Option<String>,
     pub behavior: Option<String>,
     pub danger_area: Option<String>,
-    pub counterplay: Option<String>,
+    pub avoidance_guidance: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
