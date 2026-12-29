@@ -62,10 +62,62 @@ test("agent approaches a pickup only after the room has no NPC enemies", () => {
   assert.deepEqual(decision.keys, ["d"]);
 });
 
-test("agent does not invent a cardinal movement sequence before demonstrations", () => {
+test("agent explores toward a room exit without requiring a trained model", () => {
   const decision = planAgentAction(state({ roomClear: true }), { goal: "beast" });
-  assert.equal(decision.kind, "await-demonstration");
-  assert.deepEqual(decision.keys, []);
+  assert.equal(decision.kind, "explore");
+  assert.equal(decision.keys.length, 1);
+  assert.ok(["w", "a", "s", "d"].includes(decision.keys[0]));
+  assert.ok(["up", "right", "down", "left"].includes(decision.exitDirection));
+  assert.ok(decision.target);
+});
+
+test("agent deprioritizes an exit after repeated observations show no movement", () => {
+  const memory = { currentExit: "up", blockedExits: { up: 2 } };
+  const decision = planAgentAction(state({ roomClear: true }), { goal: "beast" }, memory);
+  assert.notEqual(decision.exitDirection, "up");
+  assert.equal(decision.kind, "explore");
+});
+
+test("agent clears stale blocked-exit penalties after a large room-transition displacement", async () => {
+  let x = 320;
+  let frame = 100;
+  const runtime = {
+    read() {
+      return {
+        ok: true, frame, paused: false, playerAlive: true,
+        viewport: { width: 640, height: 360 },
+        snapshot: {
+          entities: [entity(1, x, 180)],
+          entityReadStatus: "available",
+          players: [{ damageCooldown: 0, actives: [] }],
+        },
+      };
+    },
+    observeVisual: async () => ({ ok: false }),
+    press() {},
+    releaseAll() {},
+  };
+  const storage = new Map();
+  const win = {
+    document: { hidden: false },
+    setTimeout(callback) { callback(); return 1; },
+    clearTimeout() {},
+    localStorage: {
+      getItem(key) { return storage.get(key) ?? null; },
+      setItem(key, value) { storage.set(key, value); },
+    },
+  };
+  const controller = createAgentController(runtime, win);
+  const first = await controller.step();
+  assert.equal(first.decision.kind, "explore");
+  x = 600;
+  frame += 12;
+  const second = await controller.step();
+  assert.equal(second.decision.kind, "explore");
+  const saved = JSON.parse(storage.get("isaac-ai-agent-memory-v1"));
+  assert.deepEqual(saved.blockedExits, {});
+  assert.equal(saved.currentExit, second.decision.exitDirection);
+  controller.stop();
 });
 
 
