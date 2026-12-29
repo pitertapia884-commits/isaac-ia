@@ -2,7 +2,7 @@ import { predictMovement, trainMovementPolicy, isValidMovementPolicy } from "./l
 
 // Closed-loop tactical controller for the live browser port.
 // It uses entity telemetry when available and visual player tracking as fallback.
-// Movement is learned from human demonstrations; tactical safety rules remain provisional.
+// Movement is learned from verified professional VOD annotations; tactical safety rules remain provisional.
 export const AGENT_VERSION = 2;
 
 const ENTITY = Object.freeze({ PLAYER: 1, PROJECTILE: 9, NPC: 10, PICKUP: 5 });
@@ -121,7 +121,7 @@ export function planAgentAction(state, mission, memory = {}, navigation = {}, po
         kind: "await-demonstration",
         keys: [],
         durationMs: 0,
-        reason: "No trained movement policy is available; collect human demonstrations before autonomous exploration.",
+        reason: "No professional-VOD movement policy is installed yet; the VOD annotation pipeline must produce it before autonomous exploration.",
         missionGoal: mission?.goal ?? null,
       };
     }
