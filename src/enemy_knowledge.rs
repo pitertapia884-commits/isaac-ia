@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+/// Separate, versioned knowledge about hostile entities. Candidate facts remain
+/// pending until checked against the exact target build and the live web port.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EnemyKnowledgeBase {
@@ -82,23 +84,45 @@ impl EnemyKnowledgeBase {
             if !keys.insert(entity.entity_key.as_str()) {
                 return Err(format!("duplicate enemy key: {}", entity.entity_key));
             }
-            if !matches!(entity.category.as_str(), "monster" | "champion" | "boss" | "mini_boss" | "unknown") {
+            if !matches!(
+                entity.category.as_str(),
+                "monster" | "champion" | "boss" | "mini_boss" | "unknown"
+            ) {
                 return Err(format!("{} has an unsupported category", entity.name));
             }
             if let Some(id) = entity.game_entity_id.as_deref() {
                 if !ids.insert((entity.category.as_str(), id)) {
-                    return Err(format!("duplicate enemy game ID: {}:{}", entity.category, id));
+                    return Err(format!(
+                        "duplicate enemy game ID: {}:{}",
+                        entity.category, id
+                    ));
                 }
             }
             if entity.target_build_verified && entity.verification_status != "verified" {
-                return Err(format!("{} cannot be build-verified while status is not verified", entity.name));
+                return Err(format!(
+                    "{} cannot be build-verified while status is not verified",
+                    entity.name
+                ));
             }
-            if entity.verification_status == "verified" && entity.behavior_summary.as_deref().unwrap_or("").trim().is_empty() {
-                return Err(format!("{} is verified but has no behavior summary", entity.name));
+            if entity.verification_status == "verified"
+                && entity
+                    .behavior_summary
+                    .as_deref()
+                    .unwrap_or("")
+                    .trim()
+                    .is_empty()
+            {
+                return Err(format!(
+                    "{} is verified but has no behavior summary",
+                    entity.name
+                ));
             }
             for pattern in &entity.attack_patterns {
                 if pattern.name.trim().is_empty() {
-                    return Err(format!("{} contains an unnamed attack pattern", entity.name));
+                    return Err(format!(
+                        "{} contains an unnamed attack pattern",
+                        entity.name
+                    ));
                 }
             }
             for phase in &entity.phases {
@@ -106,13 +130,18 @@ impl EnemyKnowledgeBase {
                     return Err(format!("{} contains an unnamed boss phase", entity.name));
                 }
             }
-            if entity.sources.is_empty() || entity.sources.iter().any(|source| {
-                source.name.trim().is_empty()
-                    || !source.url.starts_with("https://")
-                    || source.license.trim().is_empty()
-                    || source.scope.trim().is_empty()
-            }) {
-                return Err(format!("{} needs complete HTTPS source and license provenance", entity.name));
+            if entity.sources.is_empty()
+                || entity.sources.iter().any(|source| {
+                    source.name.trim().is_empty()
+                        || !source.url.starts_with("https://")
+                        || source.license.trim().is_empty()
+                        || source.scope.trim().is_empty()
+                })
+            {
+                return Err(format!(
+                    "{} needs complete HTTPS source and license provenance",
+                    entity.name
+                ));
             }
         }
         Ok(())
@@ -123,12 +152,18 @@ impl EnemyKnowledgeBase {
         if query.is_empty() {
             return Vec::new();
         }
-        self.entities.iter().filter(|entity| entity.name.to_lowercase().contains(&query)).collect()
+        self.entities
+            .iter()
+            .filter(|entity| entity.name.to_lowercase().contains(&query))
+            .collect()
     }
 
     pub fn verified_entities(&self) -> Vec<&EnemyRecord> {
-        self.entities.iter()
-            .filter(|entity| entity.target_build_verified && entity.verification_status == "verified")
+        self.entities
+            .iter()
+            .filter(|entity| {
+                entity.target_build_verified && entity.verification_status == "verified"
+            })
             .collect()
     }
 }
