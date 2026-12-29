@@ -1,10 +1,9 @@
 // Human demonstrations and a lightweight behavior-cloning policy.
 // The model learns movement choices from observed game states, not a fixed route.
 export const POLICY_VERSION = 1;
-export const DEMONSTRATION_SCHEMA_VERSION = 2;
+export const DEMONSTRATION_SCHEMA_VERSION = 1;
 export const MOVEMENT_ACTIONS = Object.freeze(["w", "a", "s", "d", "none"]);
-export const DEMONSTRATION_KEY = "isaac-ai-demonstrations-v2";
-const LEGACY_DEMONSTRATION_KEY = "isaac-ai-demonstrations-v1";
+export const DEMONSTRATION_KEY = "isaac-ai-demonstrations-v1";
 const FEATURE_COUNT = 14;
 
 function distance(a, b) {
@@ -123,31 +122,11 @@ export function createDemonstrationRecorder(runtime, win = window, options = {})
   let timer = null;
   const held = new Set();
   let samples = [];
-  let activeSessionId = null;
-  let sessionStartedAt = null;
   try {
     const saved = JSON.parse(win.localStorage?.getItem(DEMONSTRATION_KEY) ?? "null");
-    if (saved?.schemaVersion === DEMONSTRATION_SCHEMA_VERSION && Array.isArray(saved.samples)) {
-      samples = saved.samples.slice(-10000);
-    } else {
-      const legacy = JSON.parse(win.localStorage?.getItem(LEGACY_DEMONSTRATION_KEY) ?? "null");
-      if (Array.isArray(legacy?.samples)) {
-        samples = legacy.samples.slice(-10000).map((sample) => ({
-          ...sample,
-          schemaVersion: 1,
-          sessionId: "legacy-unsegmented",
-          sessionStartedAt: null,
-        }));
-        win.localStorage?.setItem(DEMONSTRATION_KEY, JSON.stringify({
-          schemaVersion: DEMONSTRATION_SCHEMA_VERSION,
-          migratedFrom: 1,
-          samples,
-        }));
-      }
-    }
+    if (Array.isArray(saved?.samples)) samples = saved.samples.slice(-10000);
   } catch { /* start with an empty demonstration set */ }
-  // In this port WASD moves Isaac; arrow keys fire. No movement is a valid label.
-  // Samples are grouped by recording session to prevent adjacent-frame leakage.
+  // In this port WASD moves Isaac; arrow keys fire and must not be mislabeled as movement.
 
   function onKeyDown(event) {
     if (!event.isTrusted || event.repeat) return;
@@ -161,8 +140,8 @@ export function createDemonstrationRecorder(runtime, win = window, options = {})
   }
 
   function sampleNow() {
-    if (!active || held.size > 1) return null;
-    const action = held.size === 0 ? "none" : [...held][0];
+    if (!active || held.size !== 1) return null;
+    const action = [...held][0];
     const observation = runtime.read();
     if (!observation?.ok || observation.paused || !observation.playerAlive) return null;
     const playerEntity = observation.snapshot?.entities?.find((entity) =>
@@ -180,11 +159,8 @@ export function createDemonstrationRecorder(runtime, win = window, options = {})
     if (!features) return null;
     const record = {
       schemaVersion: DEMONSTRATION_SCHEMA_VERSION,
-      sessionId: activeSessionId,
-      sessionStartedAt,
       frame: observation.frame,
       capturedAt: new Date().toISOString(),
-      characterType: observation.characterType ?? null,
       source: "human-demonstration",
       features,
       action,
@@ -197,9 +173,6 @@ export function createDemonstrationRecorder(runtime, win = window, options = {})
 
   function start() {
     if (active) return status();
-    sessionStartedAt = new Date().toISOString();
-    activeSessionId = win.crypto?.randomUUID?.() ??
-      "session-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
     active = true;
     win.addEventListener?.("keydown", onKeyDown, true);
     win.addEventListener?.("keyup", onKeyUp, true);
@@ -219,7 +192,7 @@ export function createDemonstrationRecorder(runtime, win = window, options = {})
   }
 
   function status() {
-    return { active, samples: samples.length, sampleIntervalMs, sessionId: activeSessionId };
+    return { active, samples: samples.length, sampleIntervalMs };
   }
 
   function exportDataset() {
