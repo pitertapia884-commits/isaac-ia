@@ -76,7 +76,6 @@ fn enemy_catalog_rejects_unverified_facts_marked_as_target_build_verified() {
     assert!(error.contains("cannot be build-verified"));
 }
 
-
 #[test]
 fn world_catalog_schema_loads_and_empty_catalog_is_explicit() {
     let database = WorldKnowledgeBase::from_json(WORLD_DATA).unwrap();
