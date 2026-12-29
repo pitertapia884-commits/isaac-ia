@@ -165,3 +165,8 @@ It requires at least 100 eligible annotations across at least 3 distinct runs, p
 - `models/isaac_professional_vod_training_metrics.json`
 
 This is supervised behavior cloning for movement only. It is not reinforcement learning, does not yet learn strategic item/route choices, and is not evidence of full-run competence. No user-played or synthetic demonstrations are substituted when professional VOD annotations are missing.
+
+
+## Enemy and boss knowledge
+
+The project now has a separate enemy/boss knowledge stream. Colab cell **36 v1** crawls the wiki.gg `Category:Monsters` and `Category:Bosses` trees, preserves page/revision/rights provenance, and writes a raw article snapshot plus a pending review CSV. It indexes monsters, champions, mini-bosses and bosses without pretending that a category listing verifies mechanics or Repentance+ compatibility. Attack patterns, telegraphs, phases, vulnerabilities and counterplay remain unverified until independently checked against Repentance+ 1.9.7.22 and the live web port. The Rust runtime has a typed, validated enemy knowledge schema in `src/enemy_knowledge.rs` and `knowledge/enemies.json`; the initial runtime catalog is intentionally empty until reviewed records are curated. See [enemy-knowledge.md](./enemy-knowledge.md).
