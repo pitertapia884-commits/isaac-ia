@@ -102,7 +102,7 @@ The agent does not start itself when the runtime is installed. It requires an ex
 
 The live entity reader uses the port's recovered render layout: Game+0x125c entity array, Game+0x1264 entity count, camera base at +0x1204/+0x1208, and Entity+0x28/+0x2c/+0x30/+0x33c for type, variant, subtype, and world position. Entity count is bounded before reading. Screen coordinates are world coordinates minus the camera base. The reader reports its status and preserves unknown values rather than guessing. The browser adapter also reports the native game-canvas dimensions so the baseline navigator can estimate room-edge exit locations; this is geometric navigation, not semantic door recognition.
 
-The tactical layer recognizes entity types 1 (player), 5 (pickup), 9 (projectile), and 10 (NPC). Projectile evasion and basic combat remain provisional safety behaviors. Exploration decisions come from a behavior-cloned movement policy, not a north/east/south/west loop. The current learner is a lightweight linear softmax classifier trained by supervised learning from human state/action demonstrations; it is a first learning pipeline, not deep reinforcement learning and not proof of full-run competence.
+The tactical layer recognizes entity types 1 (player), 5 (pickup), 9 (projectile), and 10 (NPC). Projectile evasion and basic combat remain provisional safety behaviors. Room exploration currently uses an untrained geometric exit navigator with blocked-exit memory; it is not a fixed direction cycle and does not understand door tiles yet. The optional movement learner is a lightweight linear softmax classifier. It is a first supervised-learning pipeline, not deep reinforcement learning and not proof of full-run competence.
 
 ### Train from professional gameplay VODs
 
@@ -153,4 +153,4 @@ Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). The
 - Health units, room map, boss-route requirements, enemy health/behavior, and exact pickup values remain unknown. Damage cooldown is only a damage signal, not a health measurement.
 - The browser controller can act, but has not yet been validated across a complete run or all room types. Mission goals are stored but route-specific strategic planning is incomplete.
 - The optional movement learner is a small supervised linear policy. It is not a deep neural network or reinforcement learning; it is not required to start the baseline agent. Tactical combat decisions still include hand-written provisional rules.
-- The item dataset remains six pilot records, not the complete Repentance+ encyclopedia. Professional VOD discovery and annotation infrastructure exist; eligible VOD annotations and a trained model are still pending.
+- The item dataset remains six pilot records, not the complete Repentance+ encyclopedia. Professional VOD discovery and annotation infrastructure now list 31 video/archive candidates; eligible VOD annotations and a trained model are still pending.
