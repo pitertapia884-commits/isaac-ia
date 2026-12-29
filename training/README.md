@@ -170,3 +170,15 @@ This is supervised behavior cloning for movement only. It is not reinforcement l
 ## Enemy and boss knowledge
 
 The project now has a separate enemy/boss knowledge stream. Colab cell **36 v2** crawls the wiki.gg `Category:Monsters` and `Category:Bosses` trees, preserves page/revision/rights provenance, and writes a raw article snapshot plus a pending review CSV. It indexes monsters, champions, mini-bosses and bosses without pretending that a category listing verifies mechanics or Repentance+ compatibility. Enemy attack patterns, telegraphs and phases remain unverified until independently checked against Repentance+ 1.9.7.22 and the live web port. The Rust runtime has a typed, validated enemy knowledge schema in `src/enemy_knowledge.rs` and `knowledge/enemies.json`; the initial runtime catalog is intentionally empty until reviewed records are curated. See [enemy-knowledge.md](./enemy-knowledge.md).
+
+
+## Enemy, boss and world knowledge
+
+- **Cell 36 v3** indexes wiki.gg monster/boss articles, preserves page revisions and extracts candidate behavior, movement, attack-pattern, telegraph and boss-phase sections into a pending review queue. It does not certify mechanics automatically.
+- **Cell 37 v1** indexes chapter/floor pages, alternate stages, room types and the Level Generation reference. It exports raw snapshots and a pending review queue for floor order, route, environment hazards, enemy/boss pools, room features and generation rules.
+- Rust runtime contracts: `src/enemy_knowledge.rs` + `knowledge/enemies.json`, and `src/world_knowledge.rs` + `knowledge/world.json`. Both runtime catalogs start empty until their records are independently reviewed for Repentance+ 1.9.7.22 and the tboi.online port.
+- See [enemy-knowledge.md](./enemy-knowledge.md) and [world-knowledge.md](./world-knowledge.md). Neither crawler approves facts or starts model training.
+
+## Notebook validator correction — 2026-12-28
+
+The professional VOD annotation contract is cell 9 / notebook index 8 and correctly remains v1. The static validator had a stale v2 assertion, causing CI to fail even though the cell was unchanged. The validator now expects v1 and checks the new v3 enemy/boss collector plus the new v1 floor/room collector.
