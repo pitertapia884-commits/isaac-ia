@@ -50,33 +50,49 @@ def main() -> None:
 
     assert parsed_code_cells >= 13, "Unexpectedly few executable cells"
 
-    training_code = source_text(cells[35])
+    annotation_code = source_text(cells[8])
     for required in (
         "# CELL VERSION: v1",
-        'print("Cell 35 version: v1")',
-        'dataset.get("schemaVersion") != 2',
-        '"sessionId"',
-        "at least 100",
-        "at least 3 distinct recording sessions",
-        "train_groups",
-        "val_groups",
-        "test_groups",
-        "session_grouped_behavior_cloning_softmax_regression",
-        "isaac_movement_policy.json",
-        "test_metrics",
+        "'movement_features'",
+        "'movement_action_source'",
+        "'source_license_status'",
+        "'source_full_run'",
+        "'source_uninterrupted'",
+        "'run_outcome'",
+        "No user-played demonstrations are required",
     ):
-        assert required in training_code, f"Missing first-training pipeline feature: {required}"
+        assert required in annotation_code, f"Missing professional VOD annotation field: {required}"
 
-    learning_module = (ROOT / "web" / "learning.mjs").read_text(encoding="utf-8")
+    training_code = source_text(cells[35])
     for required in (
-        "DEMONSTRATION_SCHEMA_VERSION = 2",
-        "isaac-ai-demonstrations-v2",
-        'held.size === 0 ? "none"',
-        "sessionId: activeSessionId",
-        '"legacy-unsegmented"',
+        "# CELL VERSION: v2",
+        'print("Cell 35 version: v2")',
+        "professional-gameplay-annotation-queue.csv",
+        "reviewed_sources.csv",
+        "license_status",
+        "Repentance+ 1.9.7.22",
+        "movement_features",
+        "movement_action_source",
+        "movement_confidence",
+        "annotation_verified",
+        "at least 100",
+        "at least 3 distinct professional runs",
+        "train_runs",
+        "val_runs",
+        "test_runs",
+        "professional_vod_run_grouped_behavior_cloning",
+        "isaac_professional_vod_movement_policy.json",
+        "run_outcomes",
+        "No user gameplay demonstrations or synthetic labels were used",
     ):
-        assert required in learning_module, f"Missing version-2 demonstration feature: {required}"
-    assert len(cells) >= 36, "Expected source, wiki, open-data, ID-join, review, historical-marker, independent-review and first training cells"
+        assert required in training_code, f"Missing professional VOD training feature: {required}"
+
+    assert "isaac-human-demonstrations.json" not in training_code
+    assert "demonstrations.start()" not in training_code
+    agent_code = (ROOT / "web" / "agent.mjs").read_text(encoding="utf-8")
+    assert "verified professional VOD annotations" in agent_code
+    assert "No professional-VOD movement policy is installed yet" in agent_code
+    assert len(cells) >= 36, "Expected professional VOD annotation and training cells"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
