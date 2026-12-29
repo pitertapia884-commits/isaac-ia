@@ -1,9 +1,9 @@
 import { predictMovement, trainMovementPolicy, isValidMovementPolicy } from "./learning.mjs";
 
 // Closed-loop tactical controller for the live browser port.
-// It uses entity telemetry when available and visual player tracking as fallback.
-// Movement is learned from verified professional VOD annotations; tactical safety rules remain provisional.
-export const AGENT_VERSION = 2;
+// It uses entity telemetry and an untrained geometry-based room-exit navigator as its baseline.
+// A learned movement policy is optional; the agent can explore before one exists.
+export const AGENT_VERSION = 3;
 
 const ENTITY = Object.freeze({ PLAYER: 1, PROJECTILE: 9, NPC: 10, PICKUP: 5 });
 const MOVE_KEYS = new Set(["w", "a", "s", "d"]);
@@ -34,6 +34,51 @@ function nearest(items, player) {
 
 function leastPenalized(keys, penalties) {
   return keys.slice().sort((a, b) => (penalties[a] ?? 0) - (penalties[b] ?? 0))[0];
+}
+
+const ROOM_EXITS = [
+  { direction: "up", key: "w", target: (width, height, inset) => ({ x: width / 2, y: inset }) },
+  { direction: "right", key: "d", target: (width, height, inset) => ({ x: width - inset, y: height / 2 }) },
+  { direction: "down", key: "s", target: (width, height, inset) => ({ x: width / 2, y: height - inset }) },
+  { direction: "left", key: "a", target: (width, height, inset) => ({ x: inset, y: height / 2 }) },
+];
+
+function chooseRoomExit(state, memory, player) {
+  const width = Math.max(240, Number(state.viewport?.width) || 640);
+  const height = Math.max(160, Number(state.viewport?.height) || 360);
+  const inset = Math.max(18, Math.min(width, height) * 0.065);
+  const blocked = memory.blockedExits ?? (memory.blockedExits = {});
+  const allBlocked = ROOM_EXITS.every((exit) => (blocked[exit.direction] ?? 0) >= 2);
+  if (allBlocked) {
+    memory.blockedExits = {};
+    memory.explorationNoProgress = {};
+    memory.currentExit = null;
+  }
+
+  let selected = ROOM_EXITS.find((exit) =>
+    exit.direction === memory.currentExit && (memory.blockedExits?.[exit.direction] ?? 0) < 2
+  );
+  if (!selected) {
+    const rotation = Math.abs(Math.trunc(
+      (Number(state.frame) || 0) + player.x * 11 + player.y * 7
+    )) % ROOM_EXITS.length;
+    selected = ROOM_EXITS
+      .map((exit, index) => {
+        const target = exit.target(width, height, inset);
+        const travel = distance(target, player);
+        const penalty = (memory.blockedExits?.[exit.direction] ?? 0) * Math.max(width, height) * 1.5;
+        const tieBreak = ((index - rotation + ROOM_EXITS.length) % ROOM_EXITS.length) * 0.01;
+        return { exit, target, score: travel + penalty + tieBreak };
+      })
+      .sort((left, right) => left.score - right.score)[0].exit;
+    memory.currentExit = selected.direction;
+  }
+  return {
+    ...selected,
+    target: selected.target(width, height, inset),
+    width,
+    height,
+  };
 }
 
 export function planAgentAction(state, mission, memory = {}, navigation = {}, policy = null) {
@@ -115,23 +160,23 @@ export function planAgentAction(state, mission, memory = {}, navigation = {}, po
   }
 
   if (state.roomClear) {
-    const learnedMovement = predictMovement(policy, state);
-    if (!learnedMovement) {
-      return {
-        kind: "await-demonstration",
-        keys: [],
-        durationMs: 0,
-        reason: "No professional-VOD movement policy is installed yet; the VOD annotation pipeline must produce it before autonomous exploration.",
-        missionGoal: mission?.goal ?? null,
-      };
-    }
+    const exit = chooseRoomExit(state, memory, player);
+    const remainingX = exit.target.x - player.x;
+    const remainingY = exit.target.y - player.y;
+    const remainingDistance = Math.hypot(remainingX, remainingY);
+    const key = remainingDistance < 42
+      ? exit.key
+      : moveKey(remainingX, remainingY);
     return {
       kind: "explore",
-      keys: learnedMovement.action === "none" ? [] : [learnedMovement.action],
-      durationMs: learnedMovement.action === "none" ? 0 : 170,
-      reason: "Choose movement from the behavior-cloned policy trained on human gameplay.",
-      policyConfidence: learnedMovement.confidence,
-      policyScores: learnedMovement.scores,
+      keys: key ? [key] : [exit.key],
+      durationMs: 180,
+      reason: "Navigate toward a room exit; blocked exits are deprioritized using observed player movement.",
+      target: exit.target,
+      exitDirection: exit.direction,
+      playerPosition: { x: player.x, y: player.y },
+      policyAssisted: !!predictMovement(policy, state),
+      missionGoal: mission?.goal ?? null,
     };
   }
 
@@ -145,7 +190,10 @@ export function planAgentAction(state, mission, memory = {}, navigation = {}, po
 }
 
 function loadMemory(win) {
-  const empty = { directionPenalty: {}, damageEvents: 0, noDamageActions: 0, deaths: 0, records: [] };
+  const empty = {
+    directionPenalty: {}, blockedExits: {}, explorationNoProgress: {},
+    currentExit: null, damageEvents: 0, noDamageActions: 0, deaths: 0, records: [],
+  };
   try {
     const parsed = JSON.parse(win.localStorage?.getItem(MEMORY_KEY) ?? "null");
     if (!parsed || typeof parsed !== "object") return empty;
@@ -155,6 +203,12 @@ function loadMemory(win) {
       noDamageActions: parsed.noDamageActions ?? parsed.successfulActions ?? empty.noDamageActions,
       directionPenalty: parsed.directionPenalty && typeof parsed.directionPenalty === "object"
         ? parsed.directionPenalty : {},
+      blockedExits: parsed.blockedExits && typeof parsed.blockedExits === "object"
+        ? parsed.blockedExits : {},
+      explorationNoProgress: parsed.explorationNoProgress && typeof parsed.explorationNoProgress === "object"
+        ? parsed.explorationNoProgress : {},
+      currentExit: ["up", "right", "down", "left"].includes(parsed.currentExit)
+        ? parsed.currentExit : null,
       records: Array.isArray(parsed.records) ? parsed.records.slice(-500) : [],
     };
   } catch {
@@ -224,10 +278,33 @@ export function createAgentController(runtime, win = window, defaults = {}) {
       damageCooldown: playerSnapshot?.damageCooldown ?? null,
       activeItem: (playerSnapshot?.actives ?? []).find(Boolean) ?? null,
       frame: state.frame,
+      viewport: state.viewport ?? null,
     };
   }
 
   function updateExperience(state, decision) {
+    if (previousAction?.kind === "explore" && previousAction.exitDirection &&
+        previousAction.playerPosition && state.playerPosition) {
+      const movement = distance(previousAction.playerPosition, state.playerPosition);
+      const direction = previousAction.exitDirection;
+      if (movement <= 1.5) {
+        memory.explorationNoProgress[direction] =
+          (memory.explorationNoProgress[direction] ?? 0) + 1;
+        if (memory.explorationNoProgress[direction] >= 2) {
+          memory.blockedExits[direction] = Math.min(2, (memory.blockedExits[direction] ?? 0) + 1);
+          memory.explorationNoProgress[direction] = 0;
+          if (memory.currentExit === direction) memory.currentExit = null;
+        }
+      } else {
+        memory.explorationNoProgress[direction] = 0;
+        if (movement > Math.max(state.viewport?.width ?? 640, state.viewport?.height ?? 360) * 0.55) {
+          // A large player-position discontinuity is treated as a likely room transition.
+          memory.blockedExits = {};
+          memory.explorationNoProgress = {};
+          memory.currentExit = null;
+        }
+      }
+    }
     if (lastDamageCooldown !== null && state.damageCooldown !== null &&
         state.damageCooldown > lastDamageCooldown && previousAction) {
       memory.damageEvents += 1;
