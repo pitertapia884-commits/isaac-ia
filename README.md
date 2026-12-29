@@ -104,46 +104,21 @@ The live entity reader uses the port's recovered render layout: Game+0x125c enti
 
 The tactical layer recognizes entity types 1 (player), 5 (pickup), 9 (projectile), and 10 (NPC). Projectile evasion and basic combat remain provisional safety behaviors. Exploration decisions come from a behavior-cloned movement policy, not a north/east/south/west loop. The current learner is a lightweight linear softmax classifier trained by supervised learning from human state/action demonstrations; it is a first learning pipeline, not deep reinforcement learning and not proof of full-run competence.
 
-### Teach the movement policy with human gameplay
+### Train from professional gameplay VODs
 
-The recorder observes real WASD movement (arrow keys fire in this port) and pairs it with verified player/entity state. It records `none` when no movement key is held, and groups samples by recording session so Colab can split whole sessions without adjacent-frame leakage. It does not control the game. Start it while playing normally:
+The behavioral dataset is built from complete professional gameplay VODs, not from the user's own runs. The Colab notebook maintains a candidate source registry and a timestamped annotation queue. A movement sample is eligible only when it has:
+- a verified source/run identity and timestamp;
+- the exact target build, Repentance+ 1.9.7.22;
+- a full, uninterrupted run and explicit permission for dataset/model-training reuse;
+- a 14-feature state vector extracted from the VOD;
+- a movement label marked `ground_truth` or `inferred`, with confidence at least 0.70;
+- verified annotation status.
 
-```js
-window.isaacAI.demonstrations.start()
-```
+Video-derived movement is an inference from visible motion, not a recovered keyboard input. It must remain labeled `inferred`. The training cell refuses unlicensed, unknown-build, interrupted, unverified, or low-confidence rows. It preserves runs ending in losses or deaths; it does not train only on wins.
 
-Stop a recording session and inspect its count:
+The final Colab code cell (cell 35, `CELL VERSION: v2`) trains a softmax behavior-cloning movement policy from `annotations/professional-gameplay-annotation-queue.csv` and `sources/reviewed_sources.csv`. It requires at least 100 eligible annotations across 3 distinct runs, splits by whole run to prevent frame leakage, reports train/validation/test metrics, and exports `isaac_professional_vod_movement_policy.json` plus metrics. It does not require the user to record or play demonstration sessions.
 
-```js
-window.isaacAI.demonstrations.stop()
-window.isaacAI.demonstrations.status()
-```
-
-Repeat this across several varied sessions, then export the version-2 dataset:
-
-```js
-window.isaacAI.demonstrations.download()
-```
-
-Upload `isaac-human-demonstrations.json` to the new final training cell in Google Colab (cell 35). That cell validates the feature/action contract, requires at least 100 real samples from 3 distinct sessions, creates session-grouped train/validation/test sets, trains a softmax behavior-cloning policy, reports held-out metrics, and exports `isaac_movement_policy.json`. No synthetic labels are generated.
-
-To install the exported policy in Firefox, run this in the game tab's Developer Console and select the downloaded JSON file:
-
-```js
-const picker = document.createElement("input");
-picker.type = "file";
-picker.accept = ".json,application/json";
-picker.onchange = async () => {
-  const policy = JSON.parse(await picker.files[0].text());
-  const agent = window.isaacAI.createAgent();
-  console.log(agent.loadPolicy(policy));
-  console.log(agent.status());
-};
-picker.click();
-```
-
-The model predicts four movement directions or no movement from the 14-feature state vector. This first real training stage is supervised behavior cloning, not reinforcement learning; its held-out accuracy is a measurement, not proof of full-run competence. A small or repetitive demonstration set will imitate its limitations.
-
+The exported policy can be loaded by the live agent with `agent.loadPolicy(policy)`. This is the first supervised movement model, not reinforcement learning or the complete strategic agent.
 ## Architecture and build order
 
 1. **Live perception:** read verified entity telemetry and rendered frames; add health, room, grid, and door state only from confirmed fields.
@@ -151,7 +126,7 @@ The model predicts four movement directions or no movement from the 14-feature s
 3. **Closed-loop runtime:** repeatedly observe, decide, act, and evaluate; stop safely on pause, tab hiding, death, or errors.
 4. **Strategic planner:** interpret route missions, track floor progression, unlock conditions, and boss-route requirements.
 5. **Knowledge integration:** expand the current six-item sample into the full Repentance+ item, character, enemy, boss, room, and synergy knowledge base.
-6. **Training:** learn from human demonstrations and autonomous run outcomes; evaluate reinforcement learning only after the loop and reset process are reliable.
+6. **Training:** learn from professional VOD annotations and autonomous run outcomes; evaluate reinforcement learning only after the loop and reset process are reliable.
 
 ## Development workflow
 
@@ -178,4 +153,4 @@ Primary reference: [IsaacGuru Item Laboratory](https://isaacguru.com/about). The
 - Health units, room map, boss-route requirements, enemy health/behavior, and exact pickup values remain unknown. Damage cooldown is only a damage signal, not a health measurement.
 - The browser controller can act, but has not yet been validated across a complete run or all room types. Mission goals are stored but route-specific strategic planning is incomplete.
 - The current movement learner is a small supervised linear policy. It is not a deep neural network or reinforcement learning; tactical combat decisions still include hand-written provisional rules.
-- The item dataset remains six pilot records, not the complete Repentance+ encyclopedia. Human/pro gameplay demonstrations and a training pipeline remain future work.
+- The item dataset remains six pilot records, not the complete Repentance+ encyclopedia. Professional VOD discovery and annotation infrastructure exist; eligible VOD annotations and a trained model are still pending.
