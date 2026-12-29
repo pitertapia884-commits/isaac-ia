@@ -52,7 +52,7 @@ def main() -> None:
 
     annotation_code = source_text(cells[8])
     for required in (
-        "# CELL VERSION: v2",
+        "# CELL VERSION: v1",
         "'movement_features'",
         "'movement_action_source'",
         "'source_license_status'",
@@ -92,22 +92,46 @@ def main() -> None:
     agent_code = (ROOT / "web" / "agent.mjs").read_text(encoding="utf-8")
     assert "verified professional VOD annotations" in agent_code
     assert "No professional-VOD movement policy is installed yet" in agent_code
-    assert len(cells) >= 37, "Expected professional VOD and enemy/boss knowledge cells"
+    assert len(cells) >= 38, "Expected professional VOD, enemy/boss and floor/room knowledge cells"
 
     enemy_code = source_text(cells[36])
     for required in (
-        "# CELL VERSION: v2",
-        'print("Cell 36 version: v2")',
+        "# CELL VERSION: v3",
+        'print("Cell 36 version: v3")',
         "Category:Monsters",
         "Category:Bosses",
         "wiki_enemy_articles_raw.jsonl",
         "enemy_boss_candidate_review.csv",
         "enemy_boss_source_manifest.json",
+        "behavior_section_candidates",
+        "attack_pattern_section_candidates",
+        "boss_phase_section_candidates",
         "target_build_verified",
         "verification_status",
         "No facts were auto-approved",
     ):
         assert required in enemy_code, f"Missing enemy/boss knowledge feature: {required}"
+
+    world_code = source_text(cells[37])
+    for required in (
+        "# CELL VERSION: v1",
+        'print("Cell 37 version: v1")',
+        "Level Generation",
+        "Chapters",
+        "Basement",
+        "Downpour",
+        "Mines",
+        "Corpse",
+        "The Void",
+        "floor_room_candidate_review.csv",
+        "wiki_floor_room_articles_raw.jsonl",
+        "floor_room_source_manifest.json",
+        "environmental_hazards_candidate",
+        "generation_rules_candidate",
+        "target_build_verified",
+        "No facts were auto-approved",
+    ):
+        assert required in world_code, f"Missing floor/room knowledge feature: {required}"
 
     registry = ast.parse(source_text(cells[4]))
     player_rows = assigned_list(registry, "streak_players")
