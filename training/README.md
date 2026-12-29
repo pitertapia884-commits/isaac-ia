@@ -139,3 +139,19 @@ The 34-cell notebook adds a manual cross-check packet for the 71 Codex records c
 - `isaac_codex_historical_independent_review_manifest.json`: target build, source-method caveats, required evidence fields, and review rules.
 
 IsaacGuru's [About page](https://isaacguru.com/about) says its current reference is based on game XML for core fields and manually tested detailed descriptions, and reports build 1.9.7.22. It is used as a manual cross-check only: bulk-reuse permission is not confirmed, so the notebook does not scrape it. The queues begin entirely `pending`; the user must record the observed target-build effect, a short evidence excerpt, and the exact source URL before choosing a verdict. Conflicts remain ambiguous until resolved. No effects are auto-approved and no model training starts.
+
+## First executable model-training stage — 2026-12-28
+
+The notebook's final training cell (cell 35, CELL VERSION v1) now trains the first real behavior-cloning movement policy from human gameplay captured by the browser recorder.
+
+1. Install the latest `web/learning.mjs` runtime in Firefox.
+2. Record multiple varied sessions with `window.isaacAI.demonstrations.start()` and `.stop()`.
+3. Export with `window.isaacAI.demonstrations.download()`.
+4. Upload `isaac-human-demonstrations.json` in Colab and run cell 35.
+5. The cell validates schema version 2, 14 features, five action labels, at least 100 valid samples and at least three distinct recording sessions.
+6. It groups the split by session, trains a softmax movement classifier, evaluates held-out validation/test samples, and exports `models/isaac_movement_policy.json` plus metrics.
+7. Load the exported JSON in the game tab and call `agent.loadPolicy(policy)`.
+
+The browser recorder now emits explicit session IDs and records `none` when no movement key is held. Legacy schema-v1 samples are retained under a single `legacy-unsegmented` group, not silently discarded. The exported model retains the existing browser inference contract (`schemaVersion: 1`, 14 features, fixed action order).
+
+This is the first supervised training pipeline. It is not reinforcement learning, does not train strategic item/route decisions, and cannot be claimed trained until real demonstrations have been supplied and the cell has completed successfully. No synthetic data is used.
