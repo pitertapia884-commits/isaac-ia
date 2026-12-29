@@ -175,7 +175,6 @@ export function planAgentAction(state, mission, memory = {}, navigation = {}, po
       target: exit.target,
       exitDirection: exit.direction,
       playerPosition: { x: player.x, y: player.y },
-      policyAssisted: !!predictMovement(policy, state),
       missionGoal: mission?.goal ?? null,
     };
   }
@@ -297,7 +296,7 @@ export function createAgentController(runtime, win = window, defaults = {}) {
         }
       } else {
         memory.explorationNoProgress[direction] = 0;
-        if (movement > Math.max(state.viewport?.width ?? 640, state.viewport?.height ?? 360) * 0.55) {
+        if (movement > Math.max(state.viewport?.width ?? 640, state.viewport?.height ?? 360) * 0.40) {
           // A large player-position discontinuity is treated as a likely room transition.
           memory.blockedExits = {};
           memory.explorationNoProgress = {};
