@@ -189,3 +189,25 @@ The professional VOD annotation contract is cell 9 / notebook index 8 and correc
 The first professional VOD training attempt correctly stopped with zero eligible annotations. This is not a model or Colab runtime defect: cell 7 initializes `reviewed_sources.csv` as an empty review table, and cell 9 initializes `professional-gameplay-annotation-queue.csv` as an empty annotation template. Cell 5's candidate registry is a discovery list only; its entries have not been approved for training. The training cell cannot turn candidate VODs into verified labels by itself.
 
 Cell 35 **v3** now prints candidate-source count, reviewed-source count, approved-source count, annotation-row count, and rejection reasons before stopping. It explicitly identifies an empty annotation template and does not silently train on synthetic or personal demonstrations. To start training, the pipeline still needs professionally sourced full-run VODs with documented permission, verified target build/continuity, and at least 100 timestamped annotations across at least 3 distinct runs.
+
+
+## Current professional-source review — 2026-12-28
+
+The candidate registry contains 40 Isaac Streaking player leads and 31 video, VOD, playlist, or archive leads. These are discovery records only; they are not 31 approved training recordings.
+
+Two especially relevant current-build leads were added:
+
+- **Isaac Heonyoung — Eden run (2026-12-26):** [YouTube VOD](https://www.youtube.com/watch?v=Jgxkt57Lm-k). Its title explicitly names Repentance+ 1.9.7.22. The channel describes itself as Isaac-focused and self-reports 30,946 hours played as of 2026-07-31. Still unknown: complete run boundaries, uninterrupted status, outcome, game build visible in footage, mod configuration and reuse permission.
+- **chewy4u — Eden streak 533+ (2026-12-26):** [YouTube upload candidate](https://www.youtube.com/watch?v=3JPOPo12lbw). The creator's Eden–Chest personal best appears as 4,822 in the [Isaac Streaking leaderboard](https://www.isaacstreaking.com/leaderboards/eden-chest) (verify the current exact board URL before use). A same-date Twitch stream lead exists, but it is not yet confirmed that the YouTube video is the same recording. Exact build, full-run continuity, mods, outcome and permissions remain unverified.
+
+The [Isaac Streaking rules](https://www.isaacstreaking.com/about) make this a useful high-skill discovery source: runs must be live-streamed with VODs enabled, played on Hard with a fully unlocked save, and gameplay-changing mods are forbidden. The rules page describes its game as Repentance, so the actual footage still must be checked for the exact Repentance+ 1.9.7.22 build.
+
+### Rights and acquisition gate
+
+Public playback is not permission to download, extract frames, or train. YouTube says its third-party-training setting is off by default and that applicable rights holders must explicitly allow use; unauthorized downloads and scraping remain prohibited. Twitch's terms prohibit data-mining/robots and downloading materials except where expressly permitted or separately authorized in writing. A creator's consent alone does not automatically clear the game's assets, music, or other third-party rights. See the permission checklist and request template in [vod-permission-request.md](./vod-permission-request.md).
+
+### Feature compatibility
+
+The current live movement model consumes 14 internal entity-telemetry features. Ordinary VOD pixels do not reveal that internal state or the player's true keyboard inputs. Cell 35 v4 therefore rejects any training row that lacks paired `runtime_entity_telemetry_v1` provenance with feature confidence of at least 0.70. This is intentional: no state vectors or input labels are to be invented from footage. A separate visual policy will need a documented image/sequence feature contract and a validated method for deriving uncertain motion labels before it can learn from VOD frames.
+
+No source has been approved, no footage has been downloaded, no annotations have been created, and no model has been trained.
