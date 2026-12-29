@@ -140,18 +140,28 @@ The 34-cell notebook adds a manual cross-check packet for the 71 Codex records c
 
 IsaacGuru's [About page](https://isaacguru.com/about) says its current reference is based on game XML for core fields and manually tested detailed descriptions, and reports build 1.9.7.22. It is used as a manual cross-check only: bulk-reuse permission is not confirmed, so the notebook does not scrape it. The queues begin entirely `pending`; the user must record the observed target-build effect, a short evidence excerpt, and the exact source URL before choosing a verdict. Conflicts remain ambiguous until resolved. No effects are auto-approved and no model training starts.
 
-## First executable model-training stage — 2026-12-28
+## First executable model-training stage — professional VODs
 
-The notebook's final training cell (cell 35, CELL VERSION v1) now trains the first real behavior-cloning movement policy from human gameplay captured by the browser recorder.
+The final notebook code cell (cell 35, `CELL VERSION: v2`) trains the first movement policy from timestamped annotations of professional gameplay VODs. The user does not need to play or record demonstrations.
 
-1. Install the latest `web/learning.mjs` runtime in Firefox.
-2. Record multiple varied sessions with `window.isaacAI.demonstrations.start()` and `.stop()`.
-3. Export with `window.isaacAI.demonstrations.download()`.
-4. Upload `isaac-human-demonstrations.json` in Colab and run cell 35.
-5. The cell validates schema version 2, 14 features, five action labels, at least 100 valid samples and at least three distinct recording sessions.
-6. It groups the split by session, trains a softmax movement classifier, evaluates held-out validation/test samples, and exports `models/isaac_movement_policy.json` plus metrics.
-7. Load the exported JSON in the game tab and call `agent.loadPolicy(policy)`.
+### Source and annotation contract
 
-The browser recorder now emits explicit session IDs and records `none` when no movement key is held. Legacy schema-v1 samples are retained under a single `legacy-unsegmented` group, not silently discarded. The exported model retains the existing browser inference contract (`schemaVersion: 1`, 14 features, fixed action order).
+- Candidate VODs are indexed in the curated source registry; candidates are not automatically approved.
+- Each VOD/run must be reviewed for skill evidence, complete-run boundaries, resets, exact game build, outcome, mods, and permission for dataset/model-training reuse.
+- Only `license_status=allowed`, `full_run=yes`, `uninterrupted=yes`, and `review_status=verified|approved` sources enter training.
+- Annotation rows require a unique `run_id`, video URL, timestamp, exact build `Repentance+ 1.9.7.22`, 14 numeric visual-state features, a movement label, label source, confidence, and verification status.
+- Labels inferred from player sprite movement remain `inferred`; the pipeline never pretends video reveals exact keyboard input.
+- Rows below 0.70 confidence, with unknown build/provenance, or without permission are rejected.
+- Runs ending in losses/deaths remain eligible. The dataset must not be filtered to successful runs only.
 
-This is the first supervised training pipeline. It is not reinforcement learning, does not train strategic item/route decisions, and cannot be claimed trained until real demonstrations have been supplied and the cell has completed successfully. No synthetic data is used.
+### Training behavior
+
+The cell reads:
+- `sources/reviewed_sources.csv`
+- `annotations/professional-gameplay-annotation-queue.csv`
+
+It requires at least 100 eligible annotations across at least 3 distinct runs, performs train/validation/test splitting by whole run, trains a softmax movement classifier, and exports:
+- `models/isaac_professional_vod_movement_policy.json`
+- `models/isaac_professional_vod_training_metrics.json`
+
+This is supervised behavior cloning for movement only. It is not reinforcement learning, does not yet learn strategic item/route choices, and is not evidence of full-run competence. No user-played or synthetic demonstrations are substituted when professional VOD annotations are missing.
