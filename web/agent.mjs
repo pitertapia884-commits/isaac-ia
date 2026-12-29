@@ -1,7 +1,7 @@
 import { predictMovement, trainMovementPolicy, isValidMovementPolicy } from "./learning.mjs";
 
 // Closed-loop tactical controller for the live browser port.
-// It uses entity telemetry and an untrained geometry-based room-exit navigator as its baseline.
+// It uses entity telemetry and an untrained autonomous baseline with geometry-based room-exit navigation.
 // A learned movement policy is optional; the agent can explore before one exists.
 export const AGENT_VERSION = 3;
 
