@@ -52,7 +52,7 @@ def main() -> None:
 
     annotation_code = source_text(cells[8])
     for required in (
-        "# CELL VERSION: v1",
+        "# CELL VERSION: v2",
         "'movement_features'",
         "'movement_action_source'",
         "'source_license_status'",
@@ -96,8 +96,8 @@ def main() -> None:
 
     enemy_code = source_text(cells[36])
     for required in (
-        "# CELL VERSION: v1",
-        'print("Cell 36 version: v1")',
+        "# CELL VERSION: v2",
+        'print("Cell 36 version: v2")',
         "Category:Monsters",
         "Category:Bosses",
         "wiki_enemy_articles_raw.jsonl",
@@ -234,7 +234,7 @@ def main() -> None:
 
     independent_review_code = source_text(cells[33])
     for required in (
-        "# CELL VERSION: v1",
+        "# CELL VERSION: v2",
         "isaac_codex_historical_independent_review_queue.csv",
         "isaac_codex_historical_independent_event_queue.csv",
         "isaac_codex_historical_independent_review_manifest.json",
