@@ -1,8 +1,10 @@
 use isaac_ia::enemy_knowledge::EnemyKnowledgeBase;
 use isaac_ia::knowledge::KnowledgeBase;
+use isaac_ia::world_knowledge::WorldKnowledgeBase;
 
 const STARTER_DATA: &str = include_str!("../knowledge/items.json");
 const ENEMY_DATA: &str = include_str!("../knowledge/enemies.json");
+const WORLD_DATA: &str = include_str!("../knowledge/world.json");
 
 #[test]
 fn starter_knowledge_loads_and_has_source_backed_records() {
@@ -71,5 +73,37 @@ fn enemy_catalog_rejects_unverified_facts_marked_as_target_build_verified() {
         }]
     }"#;
     let error = EnemyKnowledgeBase::from_json(json).unwrap_err();
+    assert!(error.contains("cannot be build-verified"));
+}
+
+
+#[test]
+fn world_catalog_schema_loads_and_empty_catalog_is_explicit() {
+    let database = WorldKnowledgeBase::from_json(WORLD_DATA).unwrap();
+    assert_eq!(database.target_build, "Repentance+ 1.9.7.22");
+    assert!(database.stages.is_empty());
+    assert!(database.room_types.is_empty());
+    assert!(database.generation_rules.is_empty());
+    assert!(database.verified_stages().is_empty());
+}
+
+#[test]
+fn world_catalog_rejects_unverified_stages_marked_for_target_build() {
+    let json = r#"{
+        "schemaVersion":1,
+        "targetBuild":"Repentance+ 1.9.7.22",
+        "sourceSnapshot":"test",
+        "stages":[{
+            "stageKey":"test-floor","name":"Test Floor",
+            "chapter":null,"floorOrder":null,"route":null,"variants":[],
+            "theme":null,"description":null,"visualCues":[],
+            "environmentalHazards":[],"typicalEnemies":[],"possibleBosses":[],
+            "sources":[{"name":"Wiki","url":"https://example.com/floor","revisionId":"1","license":"CC BY-SA 4.0","scope":"test"}],
+            "verificationStatus":"pending","targetBuildVerified":true
+        }],
+        "roomTypes":[],
+        "generationRules":[]
+    }"#;
+    let error = WorldKnowledgeBase::from_json(json).unwrap_err();
     assert!(error.contains("cannot be build-verified"));
 }
