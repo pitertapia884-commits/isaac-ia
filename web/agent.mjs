@@ -281,6 +281,19 @@ export function createAgentController(runtime, win = window, defaults = {}) {
     };
   }
 
+  function resetExplorationForRoomTransition(state) {
+    if (previousAction?.kind !== "explore" || !previousAction.playerPosition ||
+        !state.playerPosition) return false;
+    const movement = distance(previousAction.playerPosition, state.playerPosition);
+    const threshold = Math.max(state.viewport?.width ?? 640, state.viewport?.height ?? 360) * 0.40;
+    if (movement <= threshold) return false;
+    memory.blockedExits = {};
+    memory.explorationNoProgress = {};
+    memory.currentExit = null;
+    previousAction = null;
+    return true;
+  }
+
   function updateExperience(state, decision) {
     if (previousAction?.kind === "explore" && previousAction.exitDirection &&
         previousAction.playerPosition && state.playerPosition) {
@@ -296,12 +309,6 @@ export function createAgentController(runtime, win = window, defaults = {}) {
         }
       } else {
         memory.explorationNoProgress[direction] = 0;
-        if (movement > Math.max(state.viewport?.width ?? 640, state.viewport?.height ?? 360) * 0.40) {
-          // A large player-position discontinuity is treated as a likely room transition.
-          memory.blockedExits = {};
-          memory.explorationNoProgress = {};
-          memory.currentExit = null;
-        }
       }
     }
     if (lastDamageCooldown !== null && state.damageCooldown !== null &&
@@ -394,6 +401,7 @@ export function createAgentController(runtime, win = window, defaults = {}) {
         return { ok: true, status, state };
       }
 
+      resetExplorationForRoomTransition(state);
       const decision = planAgentAction(state, mission, memory, {}, policy);
       updateExperience(state, decision);
       lastDecision = decision;
