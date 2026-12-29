@@ -50,11 +50,17 @@ def main() -> None:
 
     assert parsed_code_cells >= 14, "Unexpectedly few executable cells"
 
+    source_code = source_text(cells[4])
+    assert "# CELL VERSION: v1" in source_code
+    assert 'print("Cell 5 version: v1")' in source_code
+
     annotation_code = source_text(cells[8])
     for required in (
-        "# CELL VERSION: v1",
+        "# CELL VERSION: v2",
         "'movement_features'",
         "'movement_action_source'",
+        "'movement_feature_source'",
+        "'movement_feature_confidence'",
         "'source_license_status'",
         "'source_full_run'",
         "'source_uninterrupted'",
@@ -65,8 +71,8 @@ def main() -> None:
 
     training_code = source_text(cells[35])
     for required in (
-        "# CELL VERSION: v3",
-        'print("Cell 35 version: v3")',
+        "# CELL VERSION: v4",
+        'print("Cell 35 version: v4")',
         "professional-gameplay-annotation-queue.csv",
         "reviewed_sources.csv",
         "license_status",
@@ -74,6 +80,10 @@ def main() -> None:
         "movement_features",
         "movement_action_source",
         "movement_confidence",
+        "movement_feature_source",
+        "movement_feature_confidence",
+        "runtime_entity_telemetry_v1",
+        "feature_source_not_runtime_telemetry",
         "annotation_verified",
         "MIN_SAMPLES = 100",
         "MIN_RUNS = 3",
@@ -84,7 +94,7 @@ def main() -> None:
         "train_runs",
         "val_runs",
         "test_runs",
-        "professional_vod_run_grouped_behavior_cloning",
+        "professional_vod_paired_telemetry_run_grouped_behavior_cloning",
         "isaac_professional_vod_movement_policy.json",
         "run_outcomes",
         "No user gameplay demonstrations or synthetic labels were used",
@@ -164,8 +174,8 @@ def main() -> None:
     appended_count = sum(len(node.args[0].elts) for node in video_extends)
     video_candidate_count = len(video_rows) + len(video_appends) + appended_count
     assert len(player_rows) == 40, f"Expected 40 discovery leads, got {len(player_rows)}"
-    assert video_candidate_count == 28, (
-        f"Expected 28 video/playlist candidates, got {video_candidate_count}"
+    assert video_candidate_count == 30, (
+        f"Expected 30 video/playlist candidates, got {video_candidate_count}"
     )
 
     codex_code = source_text(cells[25])
@@ -221,6 +231,8 @@ def main() -> None:
 
     source_code = source_text(cells[4])
     assert "'segment_start_seconds', 'segment_end_seconds'" in source_code
+    assert "heonyoung-repentance-plus-1-9-7-22-eden-2026-12-26" in source_code
+    assert "chewy4u-tainted-lost-stream-2026-12-26" in source_code
     assert "cobalt-vod-2026-12-01-deathless" in source_code
     assert "anothermatt-vod-2967265703" in source_code
     assert "maflatv-fresh-save-archive-index" in source_code
@@ -284,7 +296,7 @@ def main() -> None:
 
     print(
         f"Notebook valid: {len(cells)} cells; {parsed_code_cells} Python cells parsed; "
-        "40 player leads; 28 video/playlist candidates; category-first wiki crawl; "
+        "40 player leads; 30 video/playlist candidates; category-first wiki crawl; "
         "licensed Isaac Codex JSON ingestion; ID/name cross-check; structural export audit; "
         "historical marker profiling."
     )
